@@ -127,7 +127,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Métricas & Decisão',
         level: 'base',
         masteryCriterion: 'Construir conjuntos de teste sem data leakage e escolher métricas alinhadas ao custo de erro.',
-        requires: [],
+        requires: ['cp-stats-benchmarks'],
         grid: { col: 1, row: 2 },
         subcheckpoints: [
           {
@@ -170,7 +170,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Sistemas Distribuídos',
         level: 'base',
         masteryCriterion: 'Projetar fluxos com idempotência, retries seguros, backpressure e execução durável.',
-        requires: [],
+        requires: ['cp-validation-metrics'],
         grid: { col: 1, row: 3 },
         subcheckpoints: [
           {
@@ -237,7 +237,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         level: 'base',
         masteryCriterion: 'Explicar com precisão mecânica por que modelos erram contagem, contexto longo e raciocínio em passo único.',
         noteUrl: '/notas/mecanica-minima-de-llms/',
-        requires: ['cp-stats-benchmarks'],
+        requires: ['cp-platform-k8s'],
         grid: { col: 2, row: 1 },
         subcheckpoints: [
           {
@@ -313,7 +313,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'RAG & Busca',
         level: 'base',
         masteryCriterion: 'Isolar e medir a qualidade da recuperação antes da geração, combinando léxico, vetorial e reranking.',
-        requires: ['cp-validation-metrics'],
+        requires: ['cp-model-selection'],
         grid: { col: 2, row: 2 },
         subcheckpoints: [
           {
@@ -341,7 +341,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Arquitetura de Contexto',
         level: 'profundidade',
         masteryCriterion: 'Defender em System Design por que cada padrão resolve um problema distinto (e quando fine-tuning piora).',
-        requires: ['cp-hybrid-retrieval', 'cp-llm-behavior'],
+        requires: ['cp-hybrid-retrieval'],
         grid: { col: 3, row: 2 },
         subcheckpoints: [
           {
@@ -379,7 +379,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'MCP & Ferramentas',
         level: 'profundidade',
         masteryCriterion: 'Desenhar interfaces de ferramentas à prova de mau uso do modelo e publicar MCP servers seguros.',
-        requires: ['cp-dist-resilience', 'cp-platform-k8s'],
+        requires: ['cp-context-architecture'],
         grid: { col: 2, row: 3 },
         subcheckpoints: [
           {
@@ -451,7 +451,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         level: 'profundidade',
         masteryCriterion: 'Diagnosticar gargalos de TTFT vs TPOT e cortar custos com prefix caching e estrutura de prompt.',
         noteUrl: '/notas/mecanica-minima-de-llms/',
-        requires: ['cp-platform-k8s'],
+        requires: ['cp-agent-topologies'],
         grid: { col: 2, row: 4 },
         subcheckpoints: [
           {
@@ -517,7 +517,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Evals',
         level: 'profundidade',
         masteryCriterion: 'Construir evals a partir de falhas reais e calibrar juízes automáticos contra revisão humana.',
-        requires: ['cp-stats-benchmarks', 'cp-validation-metrics', 'cp-model-selection', 'cp-context-architecture'],
+        requires: ['cp-finops-cloud'],
         grid: { col: 4, row: 1 },
         subcheckpoints: [
           {
@@ -550,7 +550,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Observabilidade & CI',
         level: 'maestria',
         masteryCriterion: 'Operar pipeline onde toda mudança de prompt, modelo ou MCP passa por regressão automática e telemetria.',
-        requires: ['cp-evals-design', 'cp-agent-topologies', 'cp-finops-cloud'],
+        requires: ['cp-evals-design'],
         grid: { col: 4, row: 3 },
         subcheckpoints: [
           {
@@ -588,7 +588,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Ameaças',
         level: 'profundidade',
         masteryCriterion: 'Mapear vetores de prompt injection, exfiltração e abuso de ferramentas em qualquer arquitetura.',
-        requires: ['cp-context-architecture', 'cp-agent-topologies'],
+        requires: ['cp-ci-observability'],
         grid: { col: 4, row: 2 },
         subcheckpoints: [
           {
@@ -616,7 +616,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Zero-Trust & PII',
         level: 'maestria',
         masteryCriterion: 'Implementar contenção determinística de PII, menor privilégio e auditoria contínua de agentes.',
-        requires: ['cp-llm-threat-model', 'cp-finops-cloud'],
+        requires: ['cp-llm-threat-model'],
         grid: { col: 4, row: 4 },
         subcheckpoints: [
           {
@@ -655,7 +655,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         level: 'profundidade',
         masteryCriterion: 'Identificar em minutos se uma novidade publicada tem ganho real ou se depende de truque metodológico.',
         noteUrl: '/notas/como-ler-um-paper-em-15-minutos/',
-        requires: ['cp-evals-design', 'cp-model-selection'],
+        requires: ['cp-zero-trust-pii'],
         grid: { col: 5, row: 1, spanRows: 2 },
         subcheckpoints: [
           {
@@ -684,7 +684,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         level: 'maestria',
         masteryCriterion: 'Sustentar decisões técnicas com dados primários, contra-exemplos reproduzíveis e clareza em entrevistas Staff.',
         noteUrl: '/notas/fontes-sem-ruido/',
-        requires: ['cp-paper-dissection', 'cp-ci-observability', 'cp-zero-trust-pii'],
+        requires: ['cp-paper-dissection'],
         grid: { col: 5, row: 3, spanRows: 2 },
         subcheckpoints: [
           {
