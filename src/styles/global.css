@@ -995,9 +995,61 @@ input:focus-visible {
   transform: scale(0.98);
 }
 
-/* Macro visual progression map */
+.rm-btn-subtle[aria-pressed='true'] {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Macro visual progression map grouped by phase */
 .rm-map-section {
   margin-bottom: 2.25rem;
+}
+
+.rm-phase-bands {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.rm-phase-band {
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-elevated);
+}
+
+.rm-phase-band-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.rm-phase-band-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.65rem;
+}
+
+.rm-phase-code {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.rm-phase-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.rm-phase-tally {
+  font-size: 0.78rem;
+  color: var(--text-faint);
+  white-space: nowrap;
 }
 
 .rm-macro-grid {
@@ -1014,9 +1066,16 @@ input:focus-visible {
 }
 
 @media (min-width: 1024px) {
-  .rm-macro-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.85rem;
+  .rm-macro-grid.cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rm-macro-grid.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rm-macro-grid.cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .rm-macro-grid::before {
@@ -1168,11 +1227,54 @@ input:focus-visible {
   gap: 0.55rem;
 }
 
-/* Area sections & vertical spine */
+/* Phase sections, area sections & vertical spine */
+.rm-phases-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+}
+
+.rm-phase-banner {
+  padding-bottom: 1rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.rm-phase-banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.4rem;
+}
+
+.rm-phase-tag {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+  padding: 0.14rem 0.5rem;
+  border-radius: 4px;
+}
+
+.rm-phase-banner h2 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.rm-phase-banner p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+  max-width: 68ch;
+}
+
 .rm-areas {
   display: flex;
   flex-direction: column;
-  gap: 3.5rem;
+  gap: 3rem;
 }
 
 .rm-area {
@@ -1180,7 +1282,7 @@ input:focus-visible {
 }
 
 .rm-area-header {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.35rem;
 }
 
 .rm-area-heading-row {
@@ -1188,7 +1290,7 @@ input:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem 0.85rem;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.35rem;
 }
 
 .rm-area-badge {
@@ -1203,9 +1305,9 @@ input:focus-visible {
   border-radius: 4px;
 }
 
-.rm-area-heading-row h2 {
+.rm-area-heading-row h3 {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.015em;
 }
