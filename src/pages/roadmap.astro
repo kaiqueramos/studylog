@@ -1,0 +1,536 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { LEVEL_META, ROADMAP_AREAS } from '../data/roadmap';
+import { withBase } from '../lib/url';
+
+const totalSubcheckpoints = ROADMAP_AREAS.reduce(
+  (sum, area) => sum + area.checkpoints.reduce((s, cp) => s + cp.subcheckpoints.length, 0),
+  0
+);
+
+const totalCheckpoints = ROADMAP_AREAS.reduce(
+  (sum, area) => sum + area.checkpoints.length,
+  0
+);
+---
+
+<BaseLayout
+  title="Roadmap - studylog"
+  description="Mapa visual de estudos em matemática aplicada, arquitetura de LLMs, sistemas em produção, evals e fronteira."
+  wide={true}
+>
+  <section class="rm-hero">
+    <div class="rm-hero-copy">
+      <h1>Roadmap</h1>
+      <p>
+        Mapa progressivo de domínio técnico por áreas, níveis e entregas verificáveis. Cada checkpoint representa uma competência que você consegue explicar do zero, medir e defender em debate.
+      </p>
+      <div class="rm-hero-stats mono">
+        <span>{ROADMAP_AREAS.length} áreas</span>
+        <span>{totalCheckpoints} checkpoints</span>
+        <span>{totalSubcheckpoints} subcheckpoints</span>
+      </div>
+    </div>
+
+    <div class="rm-mastery-box" aria-label="Progresso geral">
+      <div class="rm-ring-wrap">
+        <svg class="rm-ring" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+          <circle class="rm-ring-track" cx="32" cy="32" r="27" fill="none" stroke-width="4" />
+          <circle
+            class="rm-ring-fill"
+            id="rm-global-ring"
+            cx="32"
+            cy="32"
+            r="27"
+            fill="none"
+            stroke-width="4"
+            stroke-dasharray="169.65"
+            stroke-dashoffset="169.65"
+          />
+        </svg>
+        <span class="rm-ring-pct mono" id="rm-global-pct">0%</span>
+      </div>
+      <div class="rm-mastery-meta">
+        <div class="rm-mastery-count mono" id="rm-global-count">
+          0 / {totalSubcheckpoints} concluídos
+        </div>
+        <div class="rm-mastery-actions">
+          <button type="button" class="rm-btn-subtle" id="rm-export">
+            <Icon name="export" size={14} />
+            <span>Exportar JSON</span>
+          </button>
+          <button type="button" class="rm-btn-subtle" id="rm-reset">
+            <Icon name="arrow-clockwise" size={14} />
+            <span>Limpar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rm-map-section" aria-label="Visão geral das áreas">
+    <div class="rm-macro-grid">
+      {ROADMAP_AREAS.map((area) => {
+        const areaTotal = area.checkpoints.reduce((acc, cp) => acc + cp.subcheckpoints.length, 0);
+        const levelOrder = ['base', 'profundidade', 'maestria'] as const;
+        const presentLevels = levelOrder.filter((lvl) =>
+          area.checkpoints.some((cp) => cp.level === lvl)
+        );
+        const levelSpan =
+          presentLevels.length > 1
+            ? `${LEVEL_META[presentLevels[0]].short} - ${LEVEL_META[presentLevels[presentLevels.length - 1]].short}`
+            : LEVEL_META[presentLevels[0]].short;
+        return (
+          <a
+            href={`#area-${area.id}`}
+            class="rm-macro-card"
+            data-macro-area={area.id}
+            data-area-total={areaTotal}
+          >
+            <div class="rm-macro-top">
+              <span class="rm-area-code mono">{area.code}</span>
+              <span class="rm-macro-icon"><Icon name={area.icon} size={17} /></span>
+            </div>
+            <div class="rm-macro-title">{area.title}</div>
+            <div class="rm-macro-foot mono">
+              <span class="rm-macro-levels">{levelSpan}</span>
+              <span class="rm-macro-progress" data-area-count={area.id}>0/{areaTotal}</span>
+            </div>
+            <div class="rm-macro-line" aria-hidden="true">
+              <span class="rm-macro-line-fill" data-area-fill={area.id}></span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="rm-toolbar" aria-label="Filtros do roadmap">
+    <div class="rm-toolbar-top">
+      <div class="search-wrap rm-search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <Icon name="magnifying-glass" size={16} />
+        </span>
+        <input
+          type="search"
+          id="rm-search"
+          class="search-input"
+          placeholder="Filtrar por tema, paper, conceito ou checkpoint"
+          aria-label="Filtrar roadmap"
+        />
+      </div>
+
+      <div class="rm-toolbar-actions">
+        <button type="button" class="rm-btn-subtle" id="rm-toggle-all" data-expanded="true">
+          Recolher tudo
+        </button>
+      </div>
+    </div>
+
+    <div class="rm-filter-groups">
+      <div class="tag-row" role="group" aria-label="Filtrar por área">
+        <button type="button" class="tag-btn" data-filter-area="all" aria-pressed="true">
+          Todas as áreas
+        </button>
+        {ROADMAP_AREAS.map((area) => (
+          <button type="button" class="tag-btn" data-filter-area={area.id} aria-pressed="false">
+            {area.code} {area.title.split(' ')[0].replace(/,$/, '')}
+          </button>
+        ))}
+      </div>
+
+      <div class="tag-row" role="group" aria-label="Filtrar por nível">
+        <button type="button" class="tag-btn" data-filter-level="all" aria-pressed="true">
+          Todos os níveis
+        </button>
+        <button type="button" class="tag-btn" data-filter-level="base" aria-pressed="false">
+          Nível 1: Base
+        </button>
+        <button type="button" class="tag-btn" data-filter-level="profundidade" aria-pressed="false">
+          Nível 2: Profundidade
+        </button>
+        <button type="button" class="tag-btn" data-filter-level="maestria" aria-pressed="false">
+          Nível 3: Maestria
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="rm-areas" id="rm-areas">
+    {ROADMAP_AREAS.map((area) => {
+      const areaTotal = area.checkpoints.reduce((acc, cp) => acc + cp.subcheckpoints.length, 0);
+      return (
+        <section class="rm-area" id={`area-${area.id}`} data-area-block={area.id}>
+          <header class="rm-area-header">
+            <div class="rm-area-heading-row">
+              <span class="rm-area-badge mono">
+                <Icon name={area.icon} size={15} />
+                <span>{area.code}</span>
+              </span>
+              <h2>{area.title}</h2>
+              <span class="rm-area-tally mono" data-area-tally={area.id}>0/{areaTotal}</span>
+            </div>
+            <p class="rm-area-subtitle">{area.subtitle}</p>
+          </header>
+
+          <div class="rm-spine">
+            {area.checkpoints.map((cp) => {
+              const cpTotal = cp.subcheckpoints.length;
+              const searchBlob = [
+                cp.code,
+                cp.title,
+                cp.theme,
+                cp.masteryCriterion,
+                ...cp.subcheckpoints.map((s) => `${s.title} ${s.artifact || ''}`),
+              ]
+                .join(' ')
+                .toLowerCase();
+
+              return (
+                <article
+                  class="rm-cp"
+                  data-checkpoint-id={cp.id}
+                  data-area={area.id}
+                  data-level={cp.level}
+                  data-search={searchBlob}
+                  data-total={cpTotal}
+                >
+                  <div class="rm-node" data-cp-node={cp.id} aria-hidden="true">
+                    <span class="rm-node-check">
+                      <Icon name="check" size={12} />
+                    </span>
+                  </div>
+
+                  <div class="rm-cp-card">
+                    <div class="rm-cp-head">
+                      <button
+                        type="button"
+                        class="rm-cp-toggle"
+                        aria-expanded="true"
+                        aria-controls={`body-${cp.id}`}
+                        data-cp-toggle={cp.id}
+                      >
+                        <span class="rm-cp-head-main">
+                          <span class="rm-cp-code mono">{cp.code}</span>
+                          <span class="rm-cp-title">{cp.title}</span>
+                        </span>
+                        <span class="rm-cp-head-meta">
+                          <span class={`rm-level-pill level-${cp.level}`}>
+                            {LEVEL_META[cp.level].label}
+                          </span>
+                          <span class="rm-theme-chip mono">{cp.theme}</span>
+                          <span class="rm-cp-ratio mono" data-cp-ratio={cp.id}>0/{cpTotal}</span>
+                          <span class="rm-caret" aria-hidden="true">
+                            <Icon name="caret-down" size={14} />
+                          </span>
+                        </span>
+                      </button>
+
+                      <div class="rm-cp-criterion-row">
+                        <p class="rm-cp-criterion">{cp.masteryCriterion}</p>
+                        {cp.noteUrl && (
+                          <a href={withBase(cp.noteUrl)} class="rm-cp-note-link">
+                            <Icon name="book-open" size={14} />
+                            <span>Ler nota</span>
+                          </a>
+                        )}
+                      </div>
+                    </div>
+
+                    <div class="rm-cp-body" id={`body-${cp.id}`} data-cp-body={cp.id}>
+                      <ul class="rm-sublist">
+                        {cp.subcheckpoints.map((sub) => (
+                          <li class="rm-subitem" data-sub-row={sub.id}>
+                            <label class="rm-sublabel" for={`sub-${sub.id}`}>
+                              <input
+                                type="checkbox"
+                                id={`sub-${sub.id}`}
+                                class="rm-checkbox"
+                                data-sub-id={sub.id}
+                                data-cp-id={cp.id}
+                                data-area-id={area.id}
+                              />
+                              <span class="rm-subtext">
+                                <span class="rm-subtitle">{sub.title}</span>
+                                {sub.artifact && (
+                                  <span class="rm-subartifact mono">{sub.artifact}</span>
+                                )}
+                              </span>
+                            </label>
+                          </li>
+                        ))}
+                      </ul>
+                      <div class="rm-cp-foot">
+                        <button
+                          type="button"
+                          class="rm-cp-batch"
+                          data-cp-batch={cp.id}
+                        >
+                          Marcar checkpoint completo
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+
+  <p class="empty-state" id="rm-empty" hidden>
+    Nenhum checkpoint encontrado com os filtros atuais.
+  </p>
+
+  <script is:inline>
+    (() => {
+      const STORAGE_KEY = 'studylog-roadmap-v1';
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 27;
+
+      const globalRing = document.getElementById('rm-global-ring');
+      const globalPct = document.getElementById('rm-global-pct');
+      const globalCount = document.getElementById('rm-global-count');
+      const resetBtn = document.getElementById('rm-reset');
+      const exportBtn = document.getElementById('rm-export');
+      const toggleAllBtn = document.getElementById('rm-toggle-all');
+      const searchInput = document.getElementById('rm-search');
+      const emptyEl = document.getElementById('rm-empty');
+
+      const checkboxes = Array.from(document.querySelectorAll('[data-sub-id]'));
+      const checkpoints = Array.from(document.querySelectorAll('[data-checkpoint-id]'));
+      const areaBlocks = Array.from(document.querySelectorAll('[data-area-block]'));
+      const macroCards = Array.from(document.querySelectorAll('[data-macro-area]'));
+      const areaFilters = Array.from(document.querySelectorAll('[data-filter-area]'));
+      const levelFilters = Array.from(document.querySelectorAll('[data-filter-level]'));
+      const cpToggles = Array.from(document.querySelectorAll('[data-cp-toggle]'));
+      const cpBatches = Array.from(document.querySelectorAll('[data-cp-batch]'));
+
+      let activeArea = 'all';
+      let activeLevel = 'all';
+      let query = '';
+
+      function loadState() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        } catch {
+          return {};
+        }
+      }
+
+      function saveState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      function syncProgress() {
+        const state = loadState();
+        const total = checkboxes.length;
+        let doneTotal = 0;
+
+        const cpDoneMap = new Map();
+        const areaDoneMap = new Map();
+
+        for (const box of checkboxes) {
+          const id = box.getAttribute('data-sub-id');
+          const cpId = box.getAttribute('data-cp-id');
+          const areaId = box.getAttribute('data-area-id');
+          const checked = Boolean(state[id]);
+          box.checked = checked;
+
+          const row = box.closest('.rm-subitem');
+          if (row) row.classList.toggle('is-done', checked);
+
+          if (checked) {
+            doneTotal += 1;
+            cpDoneMap.set(cpId, (cpDoneMap.get(cpId) || 0) + 1);
+            areaDoneMap.set(areaId, (areaDoneMap.get(areaId) || 0) + 1);
+          }
+        }
+
+        const pct = total > 0 ? Math.round((doneTotal / total) * 100) : 0;
+        if (globalRing) {
+          const offset = RING_CIRCUMFERENCE * (1 - (total > 0 ? doneTotal / total : 0));
+          globalRing.style.strokeDashoffset = String(offset);
+        }
+        if (globalPct) globalPct.textContent = `${pct}%`;
+        if (globalCount) globalCount.textContent = `${doneTotal} / ${total} concluídos`;
+
+        for (const cp of checkpoints) {
+          const cpId = cp.getAttribute('data-checkpoint-id');
+          const cpTotal = Number(cp.getAttribute('data-total') || 0);
+          const cpDone = cpDoneMap.get(cpId) || 0;
+          const isComplete = cpTotal > 0 && cpDone === cpTotal;
+          const isPartial = cpDone > 0 && cpDone < cpTotal;
+
+          cp.classList.toggle('is-complete', isComplete);
+          cp.classList.toggle('is-partial', isPartial);
+
+          const ratioEl = document.querySelector(`[data-cp-ratio="${cpId}"]`);
+          if (ratioEl) ratioEl.textContent = `${cpDone}/${cpTotal}`;
+
+          const batchBtn = document.querySelector(`[data-cp-batch="${cpId}"]`);
+          if (batchBtn) {
+            batchBtn.textContent = isComplete
+              ? 'Desmarcar checkpoint'
+              : 'Marcar checkpoint completo';
+          }
+        }
+
+        for (const card of macroCards) {
+          const areaId = card.getAttribute('data-macro-area');
+          const areaTotal = Number(card.getAttribute('data-area-total') || 0);
+          const areaDone = areaDoneMap.get(areaId) || 0;
+          const ratio = areaTotal > 0 ? areaDone / areaTotal : 0;
+
+          const countEl = document.querySelector(`[data-area-count="${areaId}"]`);
+          if (countEl) countEl.textContent = `${areaDone}/${areaTotal}`;
+
+          const tallyEl = document.querySelector(`[data-area-tally="${areaId}"]`);
+          if (tallyEl) tallyEl.textContent = `${areaDone}/${areaTotal}`;
+
+          const fillEl = document.querySelector(`[data-area-fill="${areaId}"]`);
+          if (fillEl) fillEl.style.transform = `scaleX(${ratio})`;
+
+          card.classList.toggle('is-complete', areaTotal > 0 && areaDone === areaTotal);
+        }
+      }
+
+      function applyFilters() {
+        const q = query.trim().toLowerCase();
+        let visibleCheckpoints = 0;
+
+        for (const cp of checkpoints) {
+          const cpArea = cp.getAttribute('data-area') || '';
+          const cpLevel = cp.getAttribute('data-level') || '';
+          const cpSearch = cp.getAttribute('data-search') || '';
+
+          const matchesArea = activeArea === 'all' || cpArea === activeArea;
+          const matchesLevel = activeLevel === 'all' || cpLevel === activeLevel;
+          const matchesQuery = !q || cpSearch.includes(q);
+          const show = matchesArea && matchesLevel && matchesQuery;
+
+          cp.hidden = !show;
+          if (show) visibleCheckpoints += 1;
+        }
+
+        for (const block of areaBlocks) {
+          const hasVisible = Array.from(block.querySelectorAll('.rm-cp')).some((el) => !el.hidden);
+          block.hidden = !hasVisible;
+        }
+
+        if (emptyEl) {
+          emptyEl.hidden = visibleCheckpoints > 0;
+        }
+      }
+
+      for (const box of checkboxes) {
+        box.addEventListener('change', () => {
+          const state = loadState();
+          const id = box.getAttribute('data-sub-id');
+          if (id) {
+            state[id] = box.checked;
+            saveState(state);
+            syncProgress();
+          }
+        });
+      }
+
+      for (const btn of cpBatches) {
+        btn.addEventListener('click', () => {
+          const cpId = btn.getAttribute('data-cp-batch');
+          if (!cpId) return;
+          const cpBoxes = checkboxes.filter((b) => b.getAttribute('data-cp-id') === cpId);
+          const allDone = cpBoxes.every((b) => b.checked);
+          const state = loadState();
+          for (const b of cpBoxes) {
+            const id = b.getAttribute('data-sub-id');
+            if (id) state[id] = !allDone;
+          }
+          saveState(state);
+          syncProgress();
+        });
+      }
+
+      for (const toggle of cpToggles) {
+        toggle.addEventListener('click', () => {
+          const cpId = toggle.getAttribute('data-cp-toggle');
+          const body = document.querySelector(`[data-cp-body="${cpId}"]`);
+          const expanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+          if (body) body.hidden = expanded;
+        });
+      }
+
+      if (toggleAllBtn) {
+        toggleAllBtn.addEventListener('click', () => {
+          const expanded = toggleAllBtn.getAttribute('data-expanded') === 'true';
+          const next = !expanded;
+          toggleAllBtn.setAttribute('data-expanded', next ? 'true' : 'false');
+          toggleAllBtn.textContent = next ? 'Recolher tudo' : 'Expandir tudo';
+          for (const toggle of cpToggles) {
+            const cpId = toggle.getAttribute('data-cp-toggle');
+            const body = document.querySelector(`[data-cp-body="${cpId}"]`);
+            toggle.setAttribute('aria-expanded', next ? 'true' : 'false');
+            if (body) body.hidden = !next;
+          }
+        });
+      }
+
+      for (const btn of areaFilters) {
+        btn.addEventListener('click', () => {
+          activeArea = btn.getAttribute('data-filter-area') || 'all';
+          for (const other of areaFilters) {
+            other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
+          }
+          applyFilters();
+        });
+      }
+
+      for (const btn of levelFilters) {
+        btn.addEventListener('click', () => {
+          activeLevel = btn.getAttribute('data-filter-level') || 'all';
+          for (const other of levelFilters) {
+            other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
+          }
+          applyFilters();
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          query = e.target.value || '';
+          applyFilters();
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          saveState({});
+          syncProgress();
+        });
+      }
+
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          const state = loadState();
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'studylog-roadmap-progress.json';
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+      }
+
+      syncProgress();
+      applyFilters();
+    })();
+  </script>
+</BaseLayout>

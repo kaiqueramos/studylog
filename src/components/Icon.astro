@@ -2,8 +2,25 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+export type IconName =
+  | 'sun'
+  | 'moon'
+  | 'magnifying-glass'
+  | 'arrow-left'
+  | 'function'
+  | 'cpu'
+  | 'stack'
+  | 'flask'
+  | 'compass'
+  | 'caret-down'
+  | 'caret-right'
+  | 'check'
+  | 'export'
+  | 'arrow-clockwise'
+  | 'book-open';
+
 interface Props {
-  name: 'sun' | 'moon' | 'magnifying-glass' | 'arrow-left';
+  name: IconName;
   size?: number;
 }
 
