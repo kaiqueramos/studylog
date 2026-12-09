@@ -2,6 +2,14 @@
 
 Este repositório é o caderno público de estudos e o roadmap técnico de Kaique Ramos.
 
+## Regra de propósito e tom (obrigatória)
+
+Tudo neste repositório (notas, resumos, roadmap e materiais) existe para **aprender de verdade**: ler, estudar, testar, escrever e fixar entendimento fazendo isso.
+
+- Nunca enquadrar textos como guia de "como ganhar debate/argumento", "vencer discussão" ou autopromoção.
+- Ganhar clareza em discussões é só consequência natural de entender o assunto, sem citar isso nos textos.
+- Focar sempre em como funciona na prática, onde falha, o que os dados mostram e o que foi aprendido ao escrever.
+
 ## Regra obrigatória: interligação entre Roadmap, Blog e Materiais de Apoio
 
 Todo ponto de estudo (checkpoint em `src/data/roadmap.ts`) e toda nota publicada (`src/content/notas/*.md`) seguem ligação bidirecional:

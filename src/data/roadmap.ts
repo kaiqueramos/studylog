@@ -62,7 +62,7 @@ export const PHASE_META: Record<
     title: 'Nivelamento',
     short: '1. Nivelamento',
     description:
-      'Estatística experimental, métricas de decisão e sistemas distribuídos para nunca ser refutado no básico.',
+      'Estatística experimental, métricas de decisão e sistemas distribuídos para construir base sólida de estudo e prática.',
   },
   meio: {
     code: 'Fase 2',
@@ -73,10 +73,10 @@ export const PHASE_META: Record<
   },
   fim: {
     code: 'Fase 3',
-    title: 'Rigor e Autoridade',
-    short: '3. Rigor e Autoridade',
+    title: 'Rigor e Síntese',
+    short: '3. Rigor e Síntese',
     description:
-      'Evals empíricos, segurança aplicada, dissecação de papers e defesa técnica sustentada por dados.',
+      'Evals empíricos, segurança aplicada, leitura crítica de papers e escrita técnica para consolidar aprendizado.',
   },
 };
 
@@ -698,7 +698,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
     code: 'A7',
     phase: 'fim',
     title: 'Evals Empíricos, Observabilidade e Benchmarks',
-    subtitle: 'O diferencial que torna qualquer argumento seu irrefutável: evidência medida, reprodutível e versionada.',
+    subtitle: 'O passo que consolida o aprendizado na prática: evidência medida, reprodutível e versionada.',
     icon: 'flask',
     checkpoints: [
       {
@@ -869,11 +869,11 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
     ],
   },
   {
-    id: 'debate-evidencia',
+    id: 'sintese-evidencia',
     code: 'A9',
     phase: 'fim',
-    title: 'Papers, Dados Primários e Autoridade Técnica',
-    subtitle: 'Ler ciência sem se perder em equações, separar sinal de hype e vencer revisões de arquitetura em inglês e português.',
+    title: 'Papers, Dados Primários e Escrita Técnica',
+    subtitle: 'Ler ciência sem se perder em equações, separar sinal de hype e transformar estudo em notas claras.',
     icon: 'aperture',
     checkpoints: [
       {
@@ -922,23 +922,23 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
           {
             id: 'sub-hype-redflags',
             title: 'Detectar data contamination, baselines subajustados, cherry-picking e ausência de variância',
-            artifact: 'Checklist de objeção técnica em 4 perguntas',
+            artifact: 'Checklist crítico de leitura em 4 perguntas',
           },
           {
             id: 'sub-applied-canon',
             title: 'Ler os clássicos orientados a sistemas: Attention, Chinchilla, RAG, ReAct, LoRA, DPO, DeepSeek-R1',
-            artifact: 'Entender o argumento central e limite de cada um',
+            artifact: 'Entender a ideia central e os limites de cada um',
           },
         ],
       },
       {
-        id: 'cp-irrefutable-authority',
+        id: 'cp-synthesis-writing',
         code: '9.2',
-        shortTitle: 'Autoridade e Debate Staff',
-        title: 'Fontes primárias, contra-exemplos e System Design Staff',
-        theme: 'Autoridade & Debate',
+        shortTitle: 'Síntese e Escrita Técnica',
+        title: 'Fontes primárias, testes práticos e escrita aberta',
+        theme: 'Síntese & Escrita',
         level: 'maestria',
-        masteryCriterion: 'Sustentar decisões técnicas com dados primários, contra-exemplos reproduzíveis e clareza em entrevistas Staff.',
+        masteryCriterion: 'Consolidar o aprendizado cruzando dados primários, testes reproduzíveis e notas escritas com clareza.',
         noteUrl: '/notas/fontes-sem-ruido/',
         resources: [
           {
@@ -964,18 +964,18 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
           },
           {
             id: 'sub-counterexample-bank',
-            title: 'Manter suíte pessoal de contra-exemplos reproduzíveis para testar modelos e claims novos',
-            artifact: 'Evidência própria em 5 minutos de teste',
+            title: 'Manter suíte pessoal de testes reproduzíveis para experimentar modelos e novidades na prática',
+            artifact: 'Aprender testando em 5 minutos de código',
           },
           {
             id: 'sub-staff-system-design',
-            title: 'Defender arquiteturas de plataforma de IA (em inglês) declarando premissas, p95, custo e modos de falha',
-            artifact: 'Alinhamento direto ao alvo Staff AI Platform',
+            title: 'Desenhar e documentar arquiteturas de plataforma de IA (em inglês e português) com premissas, p95, custo e falhas',
+            artifact: 'Aprender projetando casos reais',
           },
           {
             id: 'sub-public-notes',
-            title: 'Publicar desmontes e benchmarks limpos no studylog como prova técnica aberta',
-            artifact: 'Portfólio vivo verificável por qualquer recrutador ou par',
+            title: 'Escrever resumos, desmontes e aprendizados no studylog para fixar o que foi estudado',
+            artifact: 'Aprender lendo, testando e escrevendo',
           },
         ],
       },

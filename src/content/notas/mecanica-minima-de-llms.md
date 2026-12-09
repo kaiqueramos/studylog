@@ -1,5 +1,5 @@
 ---
-title: "Mecânica mínima de LLMs para debates de arquitetura"
+title: "Mecânica mínima de LLMs para decisões de arquitetura"
 date: 2026-12-08
 summary: "Prefill vs decode, KV cache, perda de contexto no meio e a conta de erro composto que derruba promessas de agentes."
 tags: ["ia", "arquitetura"]

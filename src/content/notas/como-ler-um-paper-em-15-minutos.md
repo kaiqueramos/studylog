@@ -10,7 +10,7 @@ A maior parte dos papers de IA hoje é escrita para parecer um salto histórico 
 
 ## A ordem que funciona
 
-Quando o objetivo é entender se um resultado se sustenta em debate técnico, a leitura segue quatro passos curtos:
+Quando o objetivo é entender se um resultado realmente se sustenta na prática, a leitura segue quatro passos curtos:
 
 1. **Abstract e conclusão:** entenda qual é a afirmação central e em qual escopo ela vale.
 2. **Limitations (ou apêndice de falhas):** quase todo paper honesto admite onde o método quebra exatamente ali, longe da primeira página.

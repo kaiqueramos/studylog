@@ -1,12 +1,12 @@
 ---
-title: "Estatística crítica para ler benchmarks e não cair em p-hacking"
+title: "Estatística crítica para ler benchmarks e evitar p-hacking"
 date: 2026-12-09
 summary: "O que p-valor realmente mede, por que testar 20 prompts cria falso vencedor e como dimensionar evals com intervalo de confiança."
 tags: ["estatística", "evals", "método"]
 checkpointId: "cp-stats-benchmarks"
 ---
 
-Em discussões técnicas sobre IA, quase ninguém perde argumento por não saber derivar equações. Perde quando apresenta um ganho de `3%` em um benchmark sem intervalo de confiança, compara 20 prompts e celebra `p = 0.03`, ou confunde média agregada com comportamento real por categoria.
+Ao ler benchmarks ou testar mudanças em prompts e modelos, o erro mais comum não está no código, mas em interpretar mal os números. Entender o que um p-valor realmente mede, evitar comparações infladas e calcular o tamanho da incerteza muda como você avalia qualquer experimento.
 
 ## O que o p-valor realmente significa
 
@@ -32,8 +32,8 @@ Em evals de IA (muitas vezes com saídas binárias: passou ou falhou), um interv
 
 Para uma proporção estimada perto de `50%` com margem de erro de `+/- 5 pontos percentuais` e 95% de confiança, você precisa de cerca de **384 casos independentes**. Em uma suíte com apenas **30 exemplos**, a margem de erro passa de `+/- 17 pontos`: qualquer diferença menor que isso dentro de um único teste costuma ser ruído estatístico.
 
-## Três checagens antes de defender um resultado
+## Três checagens ao avaliar um experimento
 
 1. **Mostre a incerteza:** reporte intervalo de confiança (bootstrap ou Wilson) ao lado da média.
-2. **Separe busca de prova:** itere prompts em `dev`, mas só declare ganho no conjunto `holdout` que não guiou os ajustes.
+2. **Separe busca de prova:** itere prompts em `dev`, mas só confirme ganho no conjunto `holdout` que não guiou os ajustes.
 3. **Segmente antes de agregar:** o paradoxo de Simpson acontece quando um modelo piora em dois segmentos isolados ou melhora na média apenas por mudança na proporção de casos fáceis.
