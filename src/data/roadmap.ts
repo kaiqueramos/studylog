@@ -10,11 +10,18 @@ export interface Subcheckpoint {
 export interface Checkpoint {
   id: string;
   code: string;
+  shortTitle: string;
   title: string;
   theme: string;
   level: LevelId;
   masteryCriterion: string;
   noteUrl?: string;
+  requires: string[];
+  grid: {
+    col: number;
+    row: number;
+    spanRows?: number;
+  };
   subcheckpoints: Subcheckpoint[];
 }
 
@@ -43,24 +50,24 @@ export const PHASE_META: Record<
 > = {
   inicio: {
     code: 'Fase 1',
-    title: 'Início: Nivelamento de Dados, Estatística e Base Distribuída',
+    title: 'Nivelamento',
     short: '1. Nivelamento',
     description:
-      'O mínimo rigoroso de estatística experimental, métricas de decisão e sistemas distribuídos para nunca ser refutado por erro metodológico.',
+      'Estatística experimental, métricas de decisão e sistemas distribuídos para nunca ser refutado no básico.',
   },
   meio: {
     code: 'Fase 2',
-    title: 'Meio: Domínio das IAs Existentes, Arquitetura e FinOps',
+    title: 'Núcleo e Plataforma',
     short: '2. Núcleo e Plataforma',
     description:
-      'Como modelos existentes funcionam por dentro, prós e contras reais, RAG auditável, MCP/agentes confiáveis e economia de inferência em produção.',
+      'Mecânica aplicada de modelos, RAG auditável, MCP/agentes e economia de inferência em produção.',
   },
   fim: {
     code: 'Fase 3',
-    title: 'Fim: Evals Empíricos, Segurança e Debate Irrefutável',
+    title: 'Rigor e Autoridade',
     short: '3. Rigor e Autoridade',
     description:
-      'Avaliação rigorosa, segurança aplicada, dissecação de papers em 15 minutos e argumentos sustentados por evidência primária.',
+      'Evals empíricos, segurança aplicada, dissecação de papers e defesa técnica sustentada por dados.',
   },
 };
 
@@ -82,10 +89,13 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-stats-benchmarks',
         code: '1.1',
+        shortTitle: 'Estatística e Benchmarks',
         title: 'Probabilidade aplicada, intervalos e leitura de benchmarks',
         theme: 'Estatística Crítica',
         level: 'base',
         masteryCriterion: 'Explicar p-valor sem mitos, calcular intervalos de confiança e desmontar testes enviesados.',
+        requires: [],
+        grid: { col: 1, row: 1 },
         subcheckpoints: [
           {
             id: 'sub-pvalue-ci',
@@ -112,10 +122,13 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-validation-metrics',
         code: '1.2',
+        shortTitle: 'Validação e PR-AUC',
         title: 'Validação sem vazamento e métricas sob custo assimétrico',
         theme: 'Métricas & Decisão',
         level: 'base',
         masteryCriterion: 'Construir conjuntos de teste sem data leakage e escolher métricas alinhadas ao custo de erro.',
+        requires: [],
+        grid: { col: 1, row: 2 },
         subcheckpoints: [
           {
             id: 'sub-leakage-splits',
@@ -152,10 +165,13 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-dist-resilience',
         code: '2.1',
+        shortTitle: 'Resiliência Distribuída',
         title: 'Confiabilidade distribuída aplicada a APIs de IA',
         theme: 'Sistemas Distribuídos',
         level: 'base',
         masteryCriterion: 'Projetar fluxos com idempotência, retries seguros, backpressure e execução durável.',
+        requires: [],
+        grid: { col: 1, row: 3 },
         subcheckpoints: [
           {
             id: 'sub-idempotency-retries',
@@ -177,10 +193,13 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-platform-k8s',
         code: '2.2',
+        shortTitle: 'Plataforma e Containers',
         title: 'Fundamentos de plataforma, containers e contratos',
         theme: 'Plataforma & Infra',
         level: 'profundidade',
         masteryCriterion: 'Operar serviços de plataforma de IA em Kubernetes com isolamento, limites e versionamento rigoroso.',
+        requires: ['cp-dist-resilience'],
+        grid: { col: 1, row: 4 },
         subcheckpoints: [
           {
             id: 'sub-k8s-workloads',
@@ -212,11 +231,14 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-llm-behavior',
         code: '3.1',
+        shortTitle: 'Tokenização e Contexto',
         title: 'Tokenização, atenção e limites estruturais de contexto',
         theme: 'Limites de LLMs',
         level: 'base',
         masteryCriterion: 'Explicar com precisão mecânica por que modelos erram contagem, contexto longo e raciocínio em passo único.',
         noteUrl: '/notas/mecanica-minima-de-llms/',
+        requires: ['cp-stats-benchmarks'],
+        grid: { col: 2, row: 1 },
         subcheckpoints: [
           {
             id: 'sub-bpe-practical',
@@ -243,10 +265,13 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-model-selection',
         code: '3.2',
+        shortTitle: 'Seleção de Modelos',
         title: 'Taxonomia prática de modelos e escolha por tarefa',
         theme: 'Seleção de Modelos',
         level: 'profundidade',
         masteryCriterion: 'Escolher entre frontier, aberto, pequeno, raciocínio ou multimodal justificando qualidade, latência e preço.',
+        requires: ['cp-llm-behavior'],
+        grid: { col: 3, row: 1 },
         subcheckpoints: [
           {
             id: 'sub-base-instruct-reasoning',
@@ -283,10 +308,13 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-hybrid-retrieval',
         code: '4.1',
+        shortTitle: 'Busca Híbrida e RAG',
         title: 'Busca híbrida, chunking e avaliação da recuperação',
         theme: 'RAG & Busca',
         level: 'base',
         masteryCriterion: 'Isolar e medir a qualidade da recuperação antes da geração, combinando léxico, vetorial e reranking.',
+        requires: ['cp-validation-metrics'],
+        grid: { col: 2, row: 2 },
         subcheckpoints: [
           {
             id: 'sub-bm25-dense-rrf',
@@ -308,10 +336,13 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-context-architecture',
         code: '4.2',
+        shortTitle: 'Prompt vs RAG vs FT',
         title: 'Decisão arquitetural: Prompt vs Contexto vs RAG vs Fine-Tuning',
         theme: 'Arquitetura de Contexto',
         level: 'profundidade',
         masteryCriterion: 'Defender em System Design por que cada padrão resolve um problema distinto (e quando fine-tuning piora).',
+        requires: ['cp-hybrid-retrieval', 'cp-llm-behavior'],
+        grid: { col: 3, row: 2 },
         subcheckpoints: [
           {
             id: 'sub-decision-framework',
@@ -343,10 +374,13 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-mcp-contracts',
         code: '5.1',
+        shortTitle: 'MCP, Skills e Contratos',
         title: 'Contratos tipados, MCP Servers e Agent Skills',
         theme: 'MCP & Ferramentas',
         level: 'profundidade',
         masteryCriterion: 'Desenhar interfaces de ferramentas à prova de mau uso do modelo e publicar MCP servers seguros.',
+        requires: ['cp-dist-resilience', 'cp-platform-k8s'],
+        grid: { col: 2, row: 3 },
         subcheckpoints: [
           {
             id: 'sub-structured-outputs',
@@ -368,10 +402,13 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-agent-topologies',
         code: '5.2',
+        shortTitle: 'Topologias e Erro p^n',
         title: 'Topologias, erro composto e confiabilidade em cadeia',
         theme: 'Orquestração',
         level: 'profundidade',
         masteryCriterion: 'Medir quando multi-agente ajuda vs quando apenas multiplica latência, tokens e taxa de falha.',
+        requires: ['cp-mcp-contracts'],
+        grid: { col: 3, row: 3 },
         subcheckpoints: [
           {
             id: 'sub-compound-error-math',
@@ -408,11 +445,14 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-latency-caching',
         code: '6.1',
+        shortTitle: 'Latência e KV Cache',
         title: 'Mecânica de latência e caching sem tocar em pesos',
         theme: 'Latência & Cache',
         level: 'profundidade',
         masteryCriterion: 'Diagnosticar gargalos de TTFT vs TPOT e cortar custos com prefix caching e estrutura de prompt.',
         noteUrl: '/notas/mecanica-minima-de-llms/',
+        requires: ['cp-platform-k8s'],
+        grid: { col: 2, row: 4 },
         subcheckpoints: [
           {
             id: 'sub-ttft-tpot-mechanics',
@@ -434,10 +474,13 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-finops-cloud',
         code: '6.2',
+        shortTitle: 'FinOps e Model Routing',
         title: 'FinOps de tokens, model routing e plataforma cloud',
         theme: 'FinOps & Cloud',
         level: 'profundidade',
         masteryCriterion: 'Reduzir custo por tarefa concluída combinando roteamento, batching e governança cloud (alinhado à AIP-C01).',
+        requires: ['cp-latency-caching'],
+        grid: { col: 3, row: 4 },
         subcheckpoints: [
           {
             id: 'sub-model-routing',
@@ -469,10 +512,13 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-evals-design',
         code: '7.1',
+        shortTitle: 'Evals Calibrados',
         title: 'Análise de falhas e suítes de avaliação calibradas',
         theme: 'Evals',
         level: 'profundidade',
         masteryCriterion: 'Construir evals a partir de falhas reais e calibrar juízes automáticos contra revisão humana.',
+        requires: ['cp-stats-benchmarks', 'cp-validation-metrics', 'cp-model-selection', 'cp-context-architecture'],
+        grid: { col: 4, row: 1 },
         subcheckpoints: [
           {
             id: 'sub-open-axial-coding',
@@ -499,10 +545,13 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-ci-observability',
         code: '7.2',
+        shortTitle: 'Observabilidade e CI Gates',
         title: 'Observabilidade, CI regression gates e A/B em produção',
         theme: 'Observabilidade & CI',
         level: 'maestria',
         masteryCriterion: 'Operar pipeline onde toda mudança de prompt, modelo ou MCP passa por regressão automática e telemetria.',
+        requires: ['cp-evals-design', 'cp-agent-topologies', 'cp-finops-cloud'],
+        grid: { col: 4, row: 3 },
         subcheckpoints: [
           {
             id: 'sub-distributed-tracing',
@@ -534,10 +583,13 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-llm-threat-model',
         code: '8.1',
+        shortTitle: 'Ameaças em Agentes',
         title: 'Modelagem de ameaças em sistemas agênticos',
         theme: 'Ameaças',
         level: 'profundidade',
         masteryCriterion: 'Mapear vetores de prompt injection, exfiltração e abuso de ferramentas em qualquer arquitetura.',
+        requires: ['cp-context-architecture', 'cp-agent-topologies'],
+        grid: { col: 4, row: 2 },
         subcheckpoints: [
           {
             id: 'sub-prompt-injection',
@@ -559,10 +611,13 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-zero-trust-pii',
         code: '8.2',
+        shortTitle: 'Anti-PII e Zero-Trust',
         title: 'Anti-PII, isolamento e red teaming sistemático',
         theme: 'Zero-Trust & PII',
         level: 'maestria',
         masteryCriterion: 'Implementar contenção determinística de PII, menor privilégio e auditoria contínua de agentes.',
+        requires: ['cp-llm-threat-model', 'cp-finops-cloud'],
+        grid: { col: 4, row: 4 },
         subcheckpoints: [
           {
             id: 'sub-pii-redaction',
@@ -594,11 +649,14 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-paper-dissection',
         code: '9.1',
+        shortTitle: 'Dissecação de Papers',
         title: 'Desmonte de papers e palestras em 15 minutos',
         theme: 'Leitura Crítica',
         level: 'profundidade',
         masteryCriterion: 'Identificar em minutos se uma novidade publicada tem ganho real ou se depende de truque metodológico.',
         noteUrl: '/notas/como-ler-um-paper-em-15-minutos/',
+        requires: ['cp-evals-design', 'cp-model-selection'],
+        grid: { col: 5, row: 1, spanRows: 2 },
         subcheckpoints: [
           {
             id: 'sub-four-pass',
@@ -620,11 +678,14 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
       {
         id: 'cp-irrefutable-authority',
         code: '9.2',
+        shortTitle: 'Autoridade e Debate Staff',
         title: 'Fontes primárias, contra-exemplos e System Design Staff',
         theme: 'Autoridade & Debate',
         level: 'maestria',
         masteryCriterion: 'Sustentar decisões técnicas com dados primários, contra-exemplos reproduzíveis e clareza em entrevistas Staff.',
         noteUrl: '/notas/fontes-sem-ruido/',
+        requires: ['cp-paper-dissection', 'cp-ci-observability', 'cp-zero-trust-pii'],
+        grid: { col: 5, row: 3, spanRows: 2 },
         subcheckpoints: [
           {
             id: 'sub-primary-radar',
