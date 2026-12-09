@@ -2,9 +2,16 @@
 
 Registro público de estudos, leituras de papers e anotações técnicas de Kaique Ramos.
 
+## Regra de interligação (Roadmap <-> Blog)
+
+As regras permanentes do repositório estão documentadas em `AGENTS.md`:
+
+- Cada checkpoint em `src/data/roadmap.ts` possui `resources` (vídeos, papers, docs e artigos verificados) e `noteUrl` quando houver post correspondente.
+- Cada nota em `src/content/notas/*.md` pode declarar `checkpointId` no frontmatter para gerar atalhos automáticos entre a listagem, o artigo e `/roadmap/?cp=<checkpointId>`.
+
 ## Como adicionar uma nova nota
 
-1. Crie um arquivo `.md` dentro de `src/content/notas/` (por exemplo, `kv-cache-na-pratica.md`).
+1. Crie um arquivo `.md` dentro de `src/content/notas/` (por exemplo, `estatistica-critica-e-benchmarks.md`).
 2. Adicione o cabeçalho no topo do arquivo:
 
 ```markdown
@@ -12,7 +19,8 @@ Registro público de estudos, leituras de papers e anotações técnicas de Kaiq
 title: "Título da nota"
 date: 2026-12-10
 summary: "Resumo curto em uma frase."
-tags: ["ia", "arquitetura"]
+tags: ["estatística", "método"]
+checkpointId: "cp-stats-benchmarks"
 ---
 
 Conteúdo em Markdown aqui.

@@ -2,7 +2,16 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
+import { RESOURCE_TYPE_LABEL, ROADMAP_AREAS } from '../../data/roadmap';
 import { estimateReadingTime, formatFullDate, withBase } from '../../lib/url';
+
+const flatCheckpoints = ROADMAP_AREAS.flatMap((area) =>
+  area.checkpoints.map((cp) => ({
+    ...cp,
+    areaCode: area.code,
+    areaTitle: area.title,
+  }))
+);
 
 export async function getStaticPaths() {
   const notas = (await getCollection('notas', ({ data }) => !data.draft)).sort(
@@ -24,6 +33,12 @@ const { Content, headings } = await render(nota);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const hasToc = tocHeadings.length >= 2;
 const readingMinutes = estimateReadingTime(nota.body || '');
+
+const cpIndex = nota.data.checkpointId
+  ? flatCheckpoints.findIndex((c) => c.id === nota.data.checkpointId)
+  : -1;
+const linkedCp = cpIndex >= 0 ? flatCheckpoints[cpIndex] : null;
+const nextCp = cpIndex >= 0 && cpIndex < flatCheckpoints.length - 1 ? flatCheckpoints[cpIndex + 1] : null;
 ---
 
 <BaseLayout
@@ -31,10 +46,19 @@ const readingMinutes = estimateReadingTime(nota.body || '');
   description={nota.data.summary}
   wide={hasToc}
 >
-  <a href={withBase('/')} class="back-link">
-    <Icon name="arrow-left" size={15} />
-    <span>Todas as notas</span>
-  </a>
+  <div class="article-topbar">
+    <a href={withBase('/')} class="back-link">
+      <Icon name="arrow-left" size={15} />
+      <span>Todas as notas</span>
+    </a>
+
+    {linkedCp && (
+      <a href={withBase(`/roadmap/?cp=${linkedCp.id}`)} class="roadmap-shortcut mono">
+        <Icon name="git-branch" size={14} />
+        <span>Roadmap: {linkedCp.areaCode} / {linkedCp.code}</span>
+      </a>
+    )}
+  </div>
 
   <div class:list={['article-layout', hasToc && 'has-toc']}>
     <div>
@@ -56,6 +80,54 @@ const readingMinutes = estimateReadingTime(nota.body || '');
       <article class="prose">
         <Content />
       </article>
+
+      {linkedCp && (
+        <section class="post-roadmap-box" aria-label="Ligação com o roadmap e materiais de apoio">
+          <div class="post-rm-head">
+            <div>
+              <span class="post-rm-code mono">{linkedCp.areaCode} / {linkedCp.code}</span>
+              <h2>{linkedCp.title}</h2>
+              <p class="post-rm-criterion">{linkedCp.masteryCriterion}</p>
+            </div>
+            <div class="post-rm-actions">
+              <a href={withBase(`/roadmap/?cp=${linkedCp.id}`)} class="post-rm-btn">
+                <span>Abrir no Roadmap</span>
+                <Icon name="arrow-right" size={14} />
+              </a>
+              {nextCp && (
+                <a href={withBase(`/roadmap/?cp=${nextCp.id}`)} class="post-rm-next mono">
+                  Próximo: {nextCp.code} {nextCp.shortTitle}
+                </a>
+              )}
+            </div>
+          </div>
+
+          {linkedCp.resources.length > 0 && (
+            <div class="post-rm-resources">
+              <div class="post-rm-res-label mono">Materiais de apoio</div>
+              <ul class="res-list">
+                {linkedCp.resources.map((res) => (
+                  <li class="res-item">
+                    <a
+                      href={res.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="res-link"
+                    >
+                      <span class="res-type mono">{RESOURCE_TYPE_LABEL[res.type]}</span>
+                      <span class="res-title">{res.title}</span>
+                      {res.source && <span class="res-source mono">{res.source}</span>}
+                      <span class="res-ext" aria-hidden="true">
+                        <Icon name="arrow-up-right" size={13} />
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
 
       {(prev || next) && (
         <nav class="post-nav" aria-label="Navegação entre notas">

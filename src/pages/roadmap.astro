@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import {
   LEVEL_META,
   PHASE_META,
+  RESOURCE_TYPE_LABEL,
   ROADMAP_AREAS,
   type Checkpoint,
   type PhaseId,
@@ -79,6 +80,12 @@ const clientNodesData = allNodes.map((n, idx) => {
     levelLabel: LEVEL_META[n.level].label,
     masteryCriterion: n.masteryCriterion,
     noteUrl: n.noteUrl ? withBase(n.noteUrl) : null,
+    resources: n.resources.map((r) => ({
+      typeLabel: RESOURCE_TYPE_LABEL[r.type],
+      title: r.title,
+      url: r.url,
+      source: r.source || '',
+    })),
     areaCode: n.areaCode,
     areaTitle: n.areaTitle,
     phase: n.phase,
@@ -246,10 +253,17 @@ const clientNodesData = allNodes.map((n, idx) => {
                       <span class="bp-node-code mono">
                         {String(node.index + 1).padStart(2, '0')} / {node.code}
                       </span>
-                      <span class="bp-node-badge">
-                        <span class="bp-badge-check"><Icon name="check" size={11} /></span>
-                        <span class="bp-badge-open"><Icon name="lock-simple-open" size={12} /></span>
-                        <span class="bp-badge-lock"><Icon name="lock-simple" size={12} /></span>
+                      <span class="bp-node-badges-right">
+                        {node.noteUrl && (
+                          <span class="bp-node-note-dot" title="Tem nota publicada">
+                            <Icon name="book-open" size={12} />
+                          </span>
+                        )}
+                        <span class="bp-node-badge">
+                          <span class="bp-badge-check"><Icon name="check" size={11} /></span>
+                          <span class="bp-badge-open"><Icon name="lock-simple-open" size={12} /></span>
+                          <span class="bp-badge-lock"><Icon name="lock-simple" size={12} /></span>
+                        </span>
                       </span>
                     </div>
 
@@ -600,7 +614,29 @@ const clientNodesData = allNodes.map((n, idx) => {
             : null;
 
         const noteLinkHtml = safeNoteUrl
-          ? `<a href="${safeNoteUrl}" class="bp-insp-note-link">Ler nota relacionada -></a>`
+          ? `<a href="${safeNoteUrl}" class="bp-insp-note-btn">Ler nota no blog -></a>`
+          : `<span class="bp-insp-no-note mono">Nota no blog ainda não publicada</span>`;
+
+        const resourcesList = Array.isArray(node.resources) ? node.resources : [];
+        const resourcesHtml = resourcesList.length
+          ? `<div class="rail-insp-resources">
+               <div class="bp-insp-section-label mono">Materiais de apoio (${resourcesList.length})</div>
+               <ul class="res-list">
+                 ${resourcesList
+                   .filter((r) => typeof r.url === 'string' && r.url.startsWith('https://'))
+                   .map(
+                     (r) => `
+                       <li class="res-item">
+                         <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="res-link">
+                           <span class="res-type mono">${escapeHtml(r.typeLabel)}</span>
+                           <span class="res-title">${escapeHtml(r.title)}</span>
+                           ${r.source ? `<span class="res-source mono">${escapeHtml(r.source)}</span>` : ''}
+                         </a>
+                       </li>`
+                   )
+                   .join('')}
+               </ul>
+             </div>`
           : '';
 
         const safeLevel = ['base', 'profundidade', 'maestria'].includes(node.level)
@@ -622,7 +658,7 @@ const clientNodesData = allNodes.map((n, idx) => {
               <div class="bp-insp-criterion">
                 <div class="bp-insp-section-label mono">Critério de domínio</div>
                 <p>${escapeHtml(node.masteryCriterion)}</p>
-                ${noteLinkHtml}
+                <div class="bp-insp-note-row">${noteLinkHtml}</div>
               </div>
 
               <div class="rail-step-nav">
@@ -639,6 +675,7 @@ const clientNodesData = allNodes.map((n, idx) => {
                 </button>
               </div>
               <ul class="bp-insp-subs">${subsHtml}</ul>
+              ${resourcesHtml}
             </div>
           </div>
         `;
@@ -670,12 +707,28 @@ const clientNodesData = allNodes.map((n, idx) => {
           jumpBtn.addEventListener('click', () => {
             const targetId = jumpBtn.getAttribute('data-jump-node');
             if (targetId && nodeById.has(targetId)) {
-              selectedId = targetId;
-              syncAll();
-              scrollToNode(targetId);
+              selectCheckpoint(targetId, true);
             }
           });
         }
+      }
+
+      function updateUrlParam(id) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('cp', id);
+          window.history.replaceState(null, '', url.toString());
+        } catch {
+          // ignore
+        }
+      }
+
+      function selectCheckpoint(id, shouldScroll = false) {
+        if (!nodeById.has(id)) return;
+        selectedId = id;
+        updateUrlParam(id);
+        syncAll();
+        if (shouldScroll) scrollToNode(id);
       }
 
       function syncAll() {
@@ -738,16 +791,18 @@ const clientNodesData = allNodes.map((n, idx) => {
       for (const el of desktopNodes) {
         el.addEventListener('click', () => {
           if (didDrag) return;
-          selectedId = el.getAttribute('data-node-id');
-          syncAll();
+          const id = el.getAttribute('data-node-id');
+          if (id) selectCheckpoint(id, false);
         });
       }
 
       for (const el of mobileNodes) {
         el.addEventListener('click', () => {
-          selectedId = el.getAttribute('data-mobile-node-id');
-          syncAll();
-          openMobileDrawer();
+          const id = el.getAttribute('data-mobile-node-id');
+          if (id) {
+            selectCheckpoint(id, false);
+            openMobileDrawer();
+          }
         });
       }
 
@@ -856,7 +911,15 @@ const clientNodesData = allNodes.map((n, idx) => {
 
       requestAnimationFrame(() => {
         applyScale(1);
-        syncAll();
+        const cpParam = new URLSearchParams(window.location.search).get('cp');
+        if (cpParam && nodeById.has(cpParam)) {
+          selectedId = cpParam;
+          syncAll();
+          scrollToNode(cpParam, true);
+          if (isMobileView()) openMobileDrawer();
+        } else {
+          syncAll();
+        }
       });
     })();
   </script>

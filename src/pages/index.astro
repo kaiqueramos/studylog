@@ -2,7 +2,17 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
+import { ROADMAP_AREAS } from '../data/roadmap';
 import { formatShortDate, withBase } from '../lib/url';
+
+const checkpointIndex = new Map(
+  ROADMAP_AREAS.flatMap((area) =>
+    area.checkpoints.map((cp) => [
+      cp.id,
+      { id: cp.id, code: cp.code, areaCode: area.code, shortTitle: cp.shortTitle },
+    ])
+  )
+);
 
 const notas = (await getCollection('notas', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -67,7 +77,10 @@ const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
         <h2 class="year-heading">{year}</h2>
         <ul class="note-list">
           {items.map((nota) => {
-            const searchBlob = `${nota.data.title} ${nota.data.summary} ${nota.data.tags.join(' ')}`.toLowerCase();
+            const cp = nota.data.checkpointId
+              ? checkpointIndex.get(nota.data.checkpointId)
+              : undefined;
+            const searchBlob = `${nota.data.title} ${nota.data.summary} ${nota.data.tags.join(' ')} ${cp ? `${cp.areaCode} ${cp.code} ${cp.shortTitle}` : ''}`.toLowerCase();
             return (
               <li
                 class="note-item"
@@ -86,6 +99,11 @@ const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
                     {nota.data.tags.map((tag) => (
                       <span class="tag-chip">{tag}</span>
                     ))}
+                    {cp && (
+                      <a href={withBase(`/roadmap/?cp=${cp.id}`)} class="note-roadmap-chip mono">
+                        {cp.areaCode} / {cp.code}
+                      </a>
+                    )}
                   </div>
                 </div>
               </li>

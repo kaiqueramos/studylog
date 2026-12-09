@@ -1,5 +1,13 @@
 export type PhaseId = 'inicio' | 'meio' | 'fim';
 export type LevelId = 'base' | 'profundidade' | 'maestria';
+export type ResourceType = 'video' | 'paper' | 'artigo' | 'doc' | 'repo' | 'dados';
+
+export interface ResourceItem {
+  type: ResourceType;
+  title: string;
+  url: string;
+  source?: string;
+}
 
 export interface Subcheckpoint {
   id: string;
@@ -16,6 +24,7 @@ export interface Checkpoint {
   level: LevelId;
   masteryCriterion: string;
   noteUrl?: string;
+  resources: ResourceItem[];
   requires: string[];
   grid: {
     col: number;
@@ -77,6 +86,15 @@ export const LEVEL_META: Record<LevelId, { label: string; short: string }> = {
   maestria: { label: 'Nível 3: Maestria', short: 'Maestria' },
 };
 
+export const RESOURCE_TYPE_LABEL: Record<ResourceType, string> = {
+  video: 'Vídeo',
+  paper: 'Paper',
+  artigo: 'Artigo',
+  doc: 'Doc',
+  repo: 'Repo',
+  dados: 'Dados',
+};
+
 export const ROADMAP_AREAS: RoadmapArea[] = [
   {
     id: 'stats-rigor',
@@ -94,6 +112,27 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Estatística Crítica',
         level: 'base',
         masteryCriterion: 'Explicar p-valor sem mitos, calcular intervalos de confiança e desmontar testes enviesados.',
+        noteUrl: '/notas/estatistica-critica-e-benchmarks/',
+        resources: [
+          {
+            type: 'video',
+            title: 'p-values: What they are and how to interpret them',
+            url: 'https://www.youtube.com/watch?v=vemZtEM63GY',
+            source: 'StatQuest',
+          },
+          {
+            type: 'video',
+            title: 'Statistical Power, Clearly Explained',
+            url: 'https://www.youtube.com/watch?v=Rsc5znwR5FA',
+            source: 'StatQuest',
+          },
+          {
+            type: 'video',
+            title: 'Bayes theorem, the geometry of changing beliefs',
+            url: 'https://www.youtube.com/watch?v=HZGCoVF3YvM',
+            source: '3Blue1Brown',
+          },
+        ],
         requires: [],
         grid: { col: 1, row: 1 },
         subcheckpoints: [
@@ -127,6 +166,20 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Métricas & Decisão',
         level: 'base',
         masteryCriterion: 'Construir conjuntos de teste sem data leakage e escolher métricas alinhadas ao custo de erro.',
+        resources: [
+          {
+            type: 'doc',
+            title: 'Classification: Accuracy, Precision, Recall',
+            url: 'https://developers.google.com/machine-learning/crash-course/classification',
+            source: 'Google ML Crash Course',
+          },
+          {
+            type: 'doc',
+            title: 'ROC and AUC Explained',
+            url: 'https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc',
+            source: 'Google ML Crash Course',
+          },
+        ],
         requires: ['cp-stats-benchmarks'],
         grid: { col: 1, row: 2 },
         subcheckpoints: [
@@ -170,6 +223,20 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Sistemas Distribuídos',
         level: 'base',
         masteryCriterion: 'Projetar fluxos com idempotência, retries seguros, backpressure e execução durável.',
+        resources: [
+          {
+            type: 'artigo',
+            title: 'Making retries safe with idempotent APIs',
+            url: 'https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/',
+            source: 'Amazon Builders Library',
+          },
+          {
+            type: 'artigo',
+            title: 'Timeouts, retries, and backoff with jitter',
+            url: 'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/',
+            source: 'Amazon Builders Library',
+          },
+        ],
         requires: ['cp-validation-metrics'],
         grid: { col: 1, row: 3 },
         subcheckpoints: [
@@ -198,6 +265,14 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Plataforma & Infra',
         level: 'profundidade',
         masteryCriterion: 'Operar serviços de plataforma de IA em Kubernetes com isolamento, limites e versionamento rigoroso.',
+        resources: [
+          {
+            type: 'doc',
+            title: 'Kubernetes Concepts Overview',
+            url: 'https://kubernetes.io/docs/concepts/',
+            source: 'Kubernetes Docs',
+          },
+        ],
         requires: ['cp-dist-resilience'],
         grid: { col: 1, row: 4 },
         subcheckpoints: [
@@ -237,6 +312,20 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         level: 'base',
         masteryCriterion: 'Explicar com precisão mecânica por que modelos erram contagem, contexto longo e raciocínio em passo único.',
         noteUrl: '/notas/mecanica-minima-de-llms/',
+        resources: [
+          {
+            type: 'video',
+            title: "Let's build the GPT Tokenizer",
+            url: 'https://www.youtube.com/watch?v=zduSFxRajkE',
+            source: 'Andrej Karpathy',
+          },
+          {
+            type: 'paper',
+            title: 'Lost in the Middle: How Language Models Use Long Contexts',
+            url: 'https://arxiv.org/abs/2307.03172',
+            source: 'arXiv (Liu et al.)',
+          },
+        ],
         requires: ['cp-platform-k8s'],
         grid: { col: 2, row: 1 },
         subcheckpoints: [
@@ -270,6 +359,20 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Seleção de Modelos',
         level: 'profundidade',
         masteryCriterion: 'Escolher entre frontier, aberto, pequeno, raciocínio ou multimodal justificando qualidade, latência e preço.',
+        resources: [
+          {
+            type: 'video',
+            title: 'Intro to Large Language Models',
+            url: 'https://www.youtube.com/watch?v=zjkBMFhNj_g',
+            source: 'Andrej Karpathy',
+          },
+          {
+            type: 'dados',
+            title: 'Model Quality, Speed & Pricing Comparison',
+            url: 'https://artificialanalysis.ai/',
+            source: 'Artificial Analysis',
+          },
+        ],
         requires: ['cp-llm-behavior'],
         grid: { col: 3, row: 1 },
         subcheckpoints: [
@@ -313,6 +416,20 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'RAG & Busca',
         level: 'base',
         masteryCriterion: 'Isolar e medir a qualidade da recuperação antes da geração, combinando léxico, vetorial e reranking.',
+        resources: [
+          {
+            type: 'artigo',
+            title: 'Contextual Retrieval',
+            url: 'https://www.anthropic.com/news/contextual-retrieval',
+            source: 'Anthropic Engineering',
+          },
+          {
+            type: 'paper',
+            title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+            url: 'https://arxiv.org/abs/2005.11401',
+            source: 'arXiv (Lewis et al.)',
+          },
+        ],
         requires: ['cp-model-selection'],
         grid: { col: 2, row: 2 },
         subcheckpoints: [
@@ -341,6 +458,20 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Arquitetura de Contexto',
         level: 'profundidade',
         masteryCriterion: 'Defender em System Design por que cada padrão resolve um problema distinto (e quando fine-tuning piora).',
+        resources: [
+          {
+            type: 'doc',
+            title: 'Prompt Engineering Overview',
+            url: 'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview',
+            source: 'Anthropic Docs',
+          },
+          {
+            type: 'paper',
+            title: 'LoRA: Low-Rank Adaptation of Large Language Models',
+            url: 'https://arxiv.org/abs/2106.09685',
+            source: 'arXiv (Hu et al.)',
+          },
+        ],
         requires: ['cp-hybrid-retrieval'],
         grid: { col: 3, row: 2 },
         subcheckpoints: [
@@ -379,6 +510,20 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'MCP & Ferramentas',
         level: 'profundidade',
         masteryCriterion: 'Desenhar interfaces de ferramentas à prova de mau uso do modelo e publicar MCP servers seguros.',
+        resources: [
+          {
+            type: 'doc',
+            title: 'Model Context Protocol - Specification & Guides',
+            url: 'https://modelcontextprotocol.io',
+            source: 'MCP Official',
+          },
+          {
+            type: 'repo',
+            title: 'modelcontextprotocol/docs',
+            url: 'https://github.com/modelcontextprotocol/docs',
+            source: 'GitHub',
+          },
+        ],
         requires: ['cp-context-architecture'],
         grid: { col: 2, row: 3 },
         subcheckpoints: [
@@ -407,6 +552,26 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Orquestração',
         level: 'profundidade',
         masteryCriterion: 'Medir quando multi-agente ajuda vs quando apenas multiplica latência, tokens e taxa de falha.',
+        resources: [
+          {
+            type: 'artigo',
+            title: 'Building Effective Agents',
+            url: 'https://www.anthropic.com/research/building-effective-agents',
+            source: 'Anthropic Engineering',
+          },
+          {
+            type: 'artigo',
+            title: 'LLM Powered Autonomous Agents',
+            url: 'https://lilianweng.github.io/posts/2023-06-23-agent/',
+            source: "Lil'Log (Lilian Weng)",
+          },
+          {
+            type: 'paper',
+            title: 'ReAct: Synergizing Reasoning and Acting in Language Models',
+            url: 'https://arxiv.org/abs/2210.03629',
+            source: 'arXiv (Yao et al.)',
+          },
+        ],
         requires: ['cp-mcp-contracts'],
         grid: { col: 3, row: 3 },
         subcheckpoints: [
@@ -450,7 +615,20 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Latência & Cache',
         level: 'profundidade',
         masteryCriterion: 'Diagnosticar gargalos de TTFT vs TPOT e cortar custos com prefix caching e estrutura de prompt.',
-        noteUrl: '/notas/mecanica-minima-de-llms/',
+        resources: [
+          {
+            type: 'paper',
+            title: 'Efficient Memory Management for LLM Serving with PagedAttention',
+            url: 'https://arxiv.org/abs/2309.06180',
+            source: 'arXiv (vLLM)',
+          },
+          {
+            type: 'doc',
+            title: 'Prompt Caching Guide',
+            url: 'https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching',
+            source: 'Anthropic Docs',
+          },
+        ],
         requires: ['cp-agent-topologies'],
         grid: { col: 2, row: 4 },
         subcheckpoints: [
@@ -479,6 +657,20 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'FinOps & Cloud',
         level: 'profundidade',
         masteryCriterion: 'Reduzir custo por tarefa concluída combinando roteamento, batching e governança cloud (alinhado à AIP-C01).',
+        resources: [
+          {
+            type: 'doc',
+            title: 'Amazon Bedrock Documentation',
+            url: 'https://docs.aws.amazon.com/bedrock/',
+            source: 'AWS Docs',
+          },
+          {
+            type: 'dados',
+            title: 'API Providers Speed, Latency & Pricing',
+            url: 'https://artificialanalysis.ai/',
+            source: 'Artificial Analysis',
+          },
+        ],
         requires: ['cp-latency-caching'],
         grid: { col: 3, row: 4 },
         subcheckpoints: [
@@ -517,6 +709,14 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Evals',
         level: 'profundidade',
         masteryCriterion: 'Construir evals a partir de falhas reais e calibrar juízes automáticos contra revisão humana.',
+        resources: [
+          {
+            type: 'artigo',
+            title: 'Your AI Product Needs Evals',
+            url: 'https://hamel.dev/blog/posts/evals/',
+            source: 'Hamel Husain',
+          },
+        ],
         requires: ['cp-finops-cloud'],
         grid: { col: 4, row: 1 },
         subcheckpoints: [
@@ -550,6 +750,14 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Observabilidade & CI',
         level: 'maestria',
         masteryCriterion: 'Operar pipeline onde toda mudança de prompt, modelo ou MCP passa por regressão automática e telemetria.',
+        resources: [
+          {
+            type: 'artigo',
+            title: 'Evaluation-Driven Development & CI Gates',
+            url: 'https://hamel.dev/blog/posts/evals/',
+            source: 'Hamel Husain',
+          },
+        ],
         requires: ['cp-evals-design'],
         grid: { col: 4, row: 3 },
         subcheckpoints: [
@@ -588,6 +796,20 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Ameaças',
         level: 'profundidade',
         masteryCriterion: 'Mapear vetores de prompt injection, exfiltração e abuso de ferramentas em qualquer arquitetura.',
+        resources: [
+          {
+            type: 'doc',
+            title: 'OWASP Top 10 for LLM Applications',
+            url: 'https://genai.owasp.org/llm-top-10/',
+            source: 'OWASP GenAI',
+          },
+          {
+            type: 'artigo',
+            title: 'Prompt Injection Series',
+            url: 'https://simonwillison.net/tags/prompt-injection/',
+            source: 'Simon Willison',
+          },
+        ],
         requires: ['cp-ci-observability'],
         grid: { col: 4, row: 2 },
         subcheckpoints: [
@@ -616,6 +838,14 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         theme: 'Zero-Trust & PII',
         level: 'maestria',
         masteryCriterion: 'Implementar contenção determinística de PII, menor privilégio e auditoria contínua de agentes.',
+        resources: [
+          {
+            type: 'doc',
+            title: 'OWASP GenAI Security Project',
+            url: 'https://genai.owasp.org/',
+            source: 'OWASP',
+          },
+        ],
         requires: ['cp-llm-threat-model'],
         grid: { col: 4, row: 4 },
         subcheckpoints: [
@@ -655,6 +885,32 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         level: 'profundidade',
         masteryCriterion: 'Identificar em minutos se uma novidade publicada tem ganho real ou se depende de truque metodológico.',
         noteUrl: '/notas/como-ler-um-paper-em-15-minutos/',
+        resources: [
+          {
+            type: 'paper',
+            title: 'Attention Is All You Need',
+            url: 'https://arxiv.org/abs/1706.03762',
+            source: 'arXiv (Vaswani et al.)',
+          },
+          {
+            type: 'paper',
+            title: 'Training Compute-Optimal Large Language Models (Chinchilla)',
+            url: 'https://arxiv.org/abs/2203.15556',
+            source: 'arXiv (Hoffmann et al.)',
+          },
+          {
+            type: 'paper',
+            title: 'Direct Preference Optimization (DPO)',
+            url: 'https://arxiv.org/abs/2305.18290',
+            source: 'arXiv (Rafailov et al.)',
+          },
+          {
+            type: 'paper',
+            title: 'DeepSeek-R1: Incentivizing Reasoning via RL',
+            url: 'https://arxiv.org/abs/2501.12948',
+            source: 'arXiv (DeepSeek)',
+          },
+        ],
         requires: ['cp-zero-trust-pii'],
         grid: { col: 5, row: 1, spanRows: 2 },
         subcheckpoints: [
@@ -684,6 +940,20 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         level: 'maestria',
         masteryCriterion: 'Sustentar decisões técnicas com dados primários, contra-exemplos reproduzíveis e clareza em entrevistas Staff.',
         noteUrl: '/notas/fontes-sem-ruido/',
+        resources: [
+          {
+            type: 'dados',
+            title: 'Epoch AI - Key Trends & Compute Data',
+            url: 'https://epoch.ai/data/trends',
+            source: 'Epoch AI',
+          },
+          {
+            type: 'dados',
+            title: 'Artificial Analysis - Benchmarks & Economics',
+            url: 'https://artificialanalysis.ai/',
+            source: 'Artificial Analysis',
+          },
+        ],
         requires: ['cp-paper-dissection'],
         grid: { col: 5, row: 3, spanRows: 2 },
         subcheckpoints: [

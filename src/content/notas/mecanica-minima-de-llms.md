@@ -3,6 +3,7 @@ title: "Mecânica mínima de LLMs para debates de arquitetura"
 date: 2026-12-08
 summary: "Prefill vs decode, KV cache, perda de contexto no meio e a conta de erro composto que derruba promessas de agentes."
 tags: ["ia", "arquitetura"]
+checkpointId: "cp-llm-behavior"
 ---
 
 Grande parte das discussões confusas sobre IA acontece quando tratamos um modelo autoregressivo como se fosse um humano lendo e pensando em silêncio. Entender quatro peças da mecânica de inferência resolve metade dos mal-entendidos.

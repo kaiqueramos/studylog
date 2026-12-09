@@ -8,6 +8,7 @@ const notas = defineCollection({
     date: z.coerce.date(),
     summary: z.string(),
     tags: z.array(z.string()).default([]),
+    checkpointId: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });
