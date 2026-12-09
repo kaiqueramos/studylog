@@ -143,38 +143,6 @@ const clientNodesData = allNodes.map((n, idx) => {
   </section>
 
   <section class="bp-controls" aria-label="Controles do mapa">
-    <div class="bp-controls-left">
-      <div class="search-wrap bp-search">
-        <span class="search-icon" aria-hidden="true">
-          <Icon name="magnifying-glass" size={15} />
-        </span>
-        <input
-          type="search"
-          id="bp-search"
-          class="search-input"
-          placeholder="Buscar checkpoint, paper ou conceito"
-          aria-label="Buscar no roadmap"
-        />
-      </div>
-
-      <div class="tag-row" role="group" aria-label="Ir para fase">
-        <button type="button" class="tag-btn" data-jump-phase="all" aria-pressed="true">
-          Tudo
-        </button>
-        {phaseSpans.map((ps) => (
-          <button
-            type="button"
-            class="tag-btn"
-            data-jump-phase={ps.phase}
-            data-first-node={ps.firstId}
-            aria-pressed="false"
-          >
-            {ps.meta.short}
-          </button>
-        ))}
-      </div>
-    </div>
-
     <div class="bp-controls-right">
       <div class="bp-legend mono" aria-label="Estados dos checkpoints">
         <span class="bp-legend-item">
@@ -412,9 +380,6 @@ const clientNodesData = allNodes.map((n, idx) => {
       const resetBtn = document.getElementById('rm-reset');
       const exportBtn = document.getElementById('rm-export');
 
-      const searchInput = document.getElementById('bp-search');
-      const phaseButtons = Array.from(document.querySelectorAll('[data-jump-phase]'));
-
       const viewportEl = document.getElementById('rail-viewport');
       const sizerEl = document.getElementById('rail-sizer');
       const stageEl = document.getElementById('rail-stage');
@@ -426,8 +391,6 @@ const clientNodesData = allNodes.map((n, idx) => {
       const zoomValEl = document.getElementById('bp-zoom-val');
 
       let selectedId = nodesData[0]?.id || null;
-      let activePhase = 'all';
-      let query = '';
       let scale = 1;
       let resetTimer = null;
 
@@ -728,25 +691,16 @@ const clientNodesData = allNodes.map((n, idx) => {
         if (globalPct) globalPct.textContent = `${pct}%`;
         if (globalCount) globalCount.textContent = `${doneSub} / ${totalSub} concluídos`;
 
-        const q = query.trim().toLowerCase();
-
         for (const el of desktopNodes) {
           const id = el.getAttribute('data-node-id');
-          const phase = el.getAttribute('data-phase');
-          const searchBlob = el.getAttribute('data-search') || '';
           const info = statusMap.get(id);
           const node = nodeById.get(id);
-
-          const matchesPhase = activePhase === 'all' || phase === activePhase;
-          const matchesQuery = !q || searchBlob.includes(q);
-          const dimmed = !(matchesPhase && matchesQuery);
 
           el.classList.toggle('is-mastered', info.mastered);
           el.classList.toggle('is-in-progress', info.inProgress);
           el.classList.toggle('is-available', !info.mastered && info.available);
           el.classList.toggle('is-locked-soft', !info.mastered && !info.inProgress && !info.available);
           el.classList.toggle('is-selected', id === selectedId);
-          el.classList.toggle('is-dimmed', dimmed);
           el.setAttribute('aria-pressed', id === selectedId ? 'true' : 'false');
 
           const ratioEl = el.querySelector(`[data-node-ratio="${id}"]`);
@@ -760,14 +714,8 @@ const clientNodesData = allNodes.map((n, idx) => {
 
         for (const el of mobileNodes) {
           const id = el.getAttribute('data-mobile-node-id');
-          const phase = el.getAttribute('data-phase');
-          const searchBlob = el.getAttribute('data-search') || '';
           const info = statusMap.get(id);
           const node = nodeById.get(id);
-
-          const matchesPhase = activePhase === 'all' || phase === activePhase;
-          const matchesQuery = !q || searchBlob.includes(q);
-          el.hidden = !(matchesPhase && matchesQuery);
 
           el.classList.toggle('is-mastered', info.mastered);
           el.classList.toggle('is-in-progress', info.inProgress);
@@ -781,13 +729,6 @@ const clientNodesData = allNodes.map((n, idx) => {
           node.subcheckpoints.forEach((sub, idx) => {
             if (pips[idx]) pips[idx].classList.toggle('is-filled', Boolean(state[sub.id]));
           });
-        }
-
-        for (const mPhase of document.querySelectorAll('[data-mobile-phase]')) {
-          const hasVisible = Array.from(mPhase.querySelectorAll('[data-mobile-node-id]')).some(
-            (n) => !n.hidden
-          );
-          mPhase.hidden = !hasVisible;
         }
 
         renderInspector(statusMap);
@@ -812,37 +753,6 @@ const clientNodesData = allNodes.map((n, idx) => {
 
       if (inspCloseBtn) inspCloseBtn.addEventListener('click', closeMobileDrawer);
       if (inspBackdrop) inspBackdrop.addEventListener('click', closeMobileDrawer);
-
-      for (const btn of phaseButtons) {
-        btn.addEventListener('click', () => {
-          activePhase = btn.getAttribute('data-jump-phase') || 'all';
-          for (const other of phaseButtons) {
-            other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
-          }
-          const firstId = btn.getAttribute('data-first-node');
-          if (firstId && nodeById.has(firstId)) {
-            selectedId = firstId;
-            syncAll();
-            scrollToNode(firstId);
-          } else {
-            syncAll();
-          }
-        });
-      }
-
-      if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-          query = e.target.value || '';
-          syncAll();
-          if (query.trim()) {
-            const firstMatch = desktopNodes.find((n) => !n.classList.contains('is-dimmed'));
-            if (firstMatch) {
-              const id = firstMatch.getAttribute('data-node-id');
-              if (id) scrollToNode(id);
-            }
-          }
-        });
-      }
 
       if (zoomInBtn) {
         zoomInBtn.addEventListener('click', () => {
