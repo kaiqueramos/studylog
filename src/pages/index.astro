@@ -1,0 +1,158 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { formatShortDate, withBase } from '../lib/url';
+
+const notas = (await getCollection('notas', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const tags = Array.from(new Set(notas.flatMap((n) => n.data.tags))).sort((a, b) =>
+  a.localeCompare(b, 'pt-BR')
+);
+
+const byYear = new Map<number, typeof notas>();
+for (const nota of notas) {
+  const year = nota.data.date.getUTCFullYear();
+  const group = byYear.get(year) || [];
+  group.push(nota);
+  byYear.set(year, group);
+}
+const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
+---
+
+<BaseLayout
+  title="studylog - Kaique Ramos"
+  description="Anotações públicas sobre o que estou estudando, testando e tentando entender melhor em engenharia de software e IA."
+>
+  <section class="intro">
+    <h1>studylog</h1>
+    <p>
+      Anotações públicas sobre o que estou estudando, testando e tentando entender melhor em engenharia de software e IA. Sem pretensão de guia definitivo, só registro aberto de leitura, código e dúvida.
+    </p>
+  </section>
+
+  <section class="controls" aria-label="Filtrar notas">
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">
+        <Icon name="magnifying-glass" size={16} />
+      </span>
+      <input
+        type="search"
+        id="note-search"
+        class="search-input"
+        placeholder="Buscar por título, assunto ou tag"
+        aria-label="Buscar notas"
+      />
+    </div>
+
+    {tags.length > 0 && (
+      <div class="tag-row" role="group" aria-label="Filtrar por tag">
+        <button type="button" class="tag-btn" data-tag="all" aria-pressed="true">
+          tudo ({notas.length})
+        </button>
+        {tags.map((tag) => (
+          <button type="button" class="tag-btn" data-tag={tag} aria-pressed="false">
+            {tag}
+          </button>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <div id="notes-container">
+    {years.map(([year, items]) => (
+      <section class="year-group" data-year-group={year}>
+        <h2 class="year-heading">{year}</h2>
+        <ul class="note-list">
+          {items.map((nota) => {
+            const searchBlob = `${nota.data.title} ${nota.data.summary} ${nota.data.tags.join(' ')}`.toLowerCase();
+            return (
+              <li
+                class="note-item"
+                data-tags={nota.data.tags.join(',')}
+                data-search={searchBlob}
+              >
+                <time class="note-date" datetime={nota.data.date.toISOString()}>
+                  {formatShortDate(nota.data.date)}
+                </time>
+                <div class="note-body">
+                  <a href={withBase(`/notas/${nota.id}/`)} class="note-title">
+                    {nota.data.title}
+                  </a>
+                  <p class="note-summary">{nota.data.summary}</p>
+                  <div class="note-meta">
+                    {nota.data.tags.map((tag) => (
+                      <span class="tag-chip">{tag}</span>
+                    ))}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <p class="empty-state" id="empty-state" hidden>
+    Nenhuma nota encontrada para esse filtro.
+  </p>
+
+  <script is:inline>
+    (() => {
+      const searchInput = document.getElementById('note-search');
+      const tagButtons = Array.from(document.querySelectorAll('.tag-btn'));
+      const noteItems = Array.from(document.querySelectorAll('.note-item'));
+      const yearGroups = Array.from(document.querySelectorAll('[data-year-group]'));
+      const emptyState = document.getElementById('empty-state');
+
+      let activeTag = 'all';
+      let query = '';
+
+      function applyFilter() {
+        const q = query.trim().toLowerCase();
+        let visibleCount = 0;
+
+        for (const item of noteItems) {
+          const itemTags = (item.getAttribute('data-tags') || '').split(',').filter(Boolean);
+          const itemSearch = item.getAttribute('data-search') || '';
+          const matchesTag = activeTag === 'all' || itemTags.includes(activeTag);
+          const matchesQuery = !q || itemSearch.includes(q);
+          const show = matchesTag && matchesQuery;
+          item.hidden = !show;
+          if (show) visibleCount += 1;
+        }
+
+        for (const group of yearGroups) {
+          const hasVisible = Array.from(group.querySelectorAll('.note-item')).some(
+            (el) => !el.hidden
+          );
+          group.hidden = !hasVisible;
+        }
+
+        if (emptyState) {
+          emptyState.hidden = visibleCount > 0;
+        }
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          query = e.target.value || '';
+          applyFilter();
+        });
+      }
+
+      for (const btn of tagButtons) {
+        btn.addEventListener('click', () => {
+          activeTag = btn.getAttribute('data-tag') || 'all';
+          for (const other of tagButtons) {
+            other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
+          }
+          applyFilter();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

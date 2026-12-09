@@ -1,0 +1,23 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Props {
+  name: 'sun' | 'moon' | 'magnifying-glass' | 'arrow-left';
+  size?: number;
+}
+
+const { name, size = 16 } = Astro.props;
+const iconPath = path.resolve(
+  process.cwd(),
+  'node_modules/@phosphor-icons/core/assets/regular',
+  `${name}.svg`
+);
+const rawSvg = fs.readFileSync(iconPath, 'utf-8');
+const sizedSvg = rawSvg.replace(
+  '<svg ',
+  `<svg width="${size}" height="${size}" aria-hidden="true" `
+);
+---
+
+<Fragment set:html={sizedSvg} />

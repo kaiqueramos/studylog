@@ -1,0 +1,220 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/url';
+
+const stages = [
+  {
+    id: 'mecanica',
+    title: '1. Mecânica real dos modelos',
+    description: 'Base mínima de como Transformers treinam e rodam em produção, sem antropomorfismo.',
+    items: [
+      {
+        id: 'transformer-attention',
+        label: 'Attention, Q/K/V e Positional Embeddings (RoPE)',
+        hint: 'Entender por que o custo escala com a janela de contexto e onde a atenção falha.',
+        noteUrl: '/notas/mecanica-minima-de-llms/',
+      },
+      {
+        id: 'prefill-decode',
+        label: 'Prefill vs Decode e KV Cache',
+        hint: 'Diferença entre gargalo de compute (TTFT) e gargalo de banda de memória (TPOT).',
+        noteUrl: '/notas/mecanica-minima-de-llms/',
+      },
+      {
+        id: 'tokenization-bpe',
+        label: 'Tokenização (BPE) e impacto em custo/código/português',
+        hint: 'Por que modelos erram aritmética simples ou contagem de letras.',
+      },
+      {
+        id: 'post-training',
+        label: 'Pós-treino: SFT, RLHF, DPO e RL de raciocínio',
+        hint: 'O que muda entre modelo base, instruído e modelos de raciocínio.',
+      },
+      {
+        id: 'scaling-laws',
+        label: 'Scaling Laws (Kaplan vs Chinchilla) e quantização',
+        hint: 'Equilíbrio entre parâmetros, tokens de treino e precisão em inferência.',
+      },
+    ],
+  },
+  {
+    id: 'papers',
+    title: '2. Leitura crítica de papers',
+    description: 'Método para desmontar resultados em 15 minutos e identificar hype em palestras.',
+    items: [
+      {
+        id: 'read-order',
+        label: 'Aplicar a ordem Abstract -> Limitations -> Baselines -> Setup',
+        hint: 'Ler primeiro onde o método quebra antes de aceitar a narrativa da introdução.',
+        noteUrl: '/notas/como-ler-um-paper-em-15-minutos/',
+      },
+      {
+        id: 'classic-attention-chinchilla',
+        label: 'Ler Attention Is All You Need e Chinchilla',
+        hint: 'Fixar as duas referências que moldam quase todo argumento de arquitetura e escala.',
+      },
+      {
+        id: 'classic-lora-rag-dpo',
+        label: 'Ler LoRA, RAG (Lewis et al.), ReAct e DPO',
+        hint: 'Entender a origem real dos padrões que todo mundo repete hoje.',
+      },
+      {
+        id: 'audit-contamination',
+        label: 'Detectar data contamination, baselines fracos e erro de LLM-as-a-judge',
+        hint: 'Checar variância, custo de inferência e test-time compute por trás dos benchmarks.',
+        noteUrl: '/notas/como-ler-um-paper-em-15-minutos/',
+      },
+    ],
+  },
+  {
+    id: 'sistemas',
+    title: '3. Sistemas, Evals e trade-offs',
+    description: 'Decisões de engenharia com custo, latência e confiabilidade medidos.',
+    items: [
+      {
+        id: 'prompt-rag-ft',
+        label: 'Critério objetivo para Prompt vs RAG vs Fine-Tuning vs Contexto Longo',
+        hint: 'Separar problema de conhecimento desatualizado de problema de formato ou latência.',
+      },
+      {
+        id: 'evals-practice',
+        label: 'Construir evals próprios e fazer análise manual de erros',
+        hint: 'Pass@1 vs pass@k, calibração e matriz de falhas reais no domínio.',
+      },
+      {
+        id: 'compound-error',
+        label: 'Calcular erro composto em fluxos de agentes',
+        hint: 'Quando fluxos determinísticos com validação batem agentes abertos.',
+        noteUrl: '/notas/mecanica-minima-de-llms/',
+      },
+    ],
+  },
+  {
+    id: 'dados',
+    title: '4. Dados primários e fontes sem ruído',
+    description: 'Trocar opinião de timeline por séries históricas e estudos empíricos.',
+    items: [
+      {
+        id: 'primary-sources',
+        label: 'Substituir feed de notícias por fontes primárias',
+        hint: 'Karpathy, Lilian Weng, Raschka, Epoch AI, Simon Willison, Ethan Mollick e Hamel Husain.',
+        noteUrl: '/notas/fontes-sem-ruido/',
+      },
+      {
+        id: 'economics-compute',
+        label: 'Acompanhar dados reais de compute, energia e preço por token',
+        hint: 'Cruzar capacidade com custo real usando Epoch AI e Artificial Analysis.',
+      },
+    ],
+  },
+];
+
+const totalItems = stages.reduce((acc, stage) => acc + stage.items.length, 0);
+---
+
+<BaseLayout
+  title="Trilha de estudo - studylog"
+  description="Roadmap em 4 etapas para sair de usuário avançado para domínio técnico, leitura de papers e dados."
+>
+  <section class="trilha-header">
+    <h1>Trilha de estudo</h1>
+    <p>
+      Roteiro em quatro blocos para aprofundar mecânica de modelos, leitura crítica de papers e engenharia em produção. O progresso abaixo fica salvo apenas no navegador local.
+    </p>
+  </section>
+
+  <div class="trilha-summary">
+    <span class="trilha-count" id="trilha-progress">0 de {totalItems} concluídos</span>
+    <button type="button" class="trilha-reset" id="trilha-reset">Limpar progresso</button>
+  </div>
+
+  <div class="trilha-stages" id="trilha-list">
+    {stages.map((stage) => (
+      <section class="stage-block" aria-labelledby={`stage-${stage.id}`}>
+        <h2 id={`stage-${stage.id}`}>{stage.title}</h2>
+        <p class="stage-desc">{stage.description}</p>
+        <ul class="check-list">
+          {stage.items.map((item) => (
+            <li class="check-item" data-item-id={item.id}>
+              <input type="checkbox" id={`chk-${item.id}`} data-track-id={item.id} />
+              <label for={`chk-${item.id}`}>
+                <span class="check-title">{item.label}</span>
+                <span class="check-hint">
+                  {item.hint}
+                  {item.noteUrl && (
+                    <>
+                      {' '}
+                      <a href={withBase(item.noteUrl)}>Ver nota</a>
+                    </>
+                  )}
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <script is:inline>
+    (() => {
+      const STORAGE_KEY = 'studylog-trilha-v1';
+      const progressEl = document.getElementById('trilha-progress');
+      const resetBtn = document.getElementById('trilha-reset');
+      const checkboxes = Array.from(document.querySelectorAll('[data-track-id]'));
+
+      function loadState() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        } catch {
+          return {};
+        }
+      }
+
+      function saveState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      function render() {
+        const state = loadState();
+        let done = 0;
+        for (const box of checkboxes) {
+          const id = box.getAttribute('data-track-id');
+          const checked = Boolean(state[id]);
+          box.checked = checked;
+          const row = box.closest('.check-item');
+          if (row) row.classList.toggle('is-done', checked);
+          if (checked) done += 1;
+        }
+        if (progressEl) {
+          progressEl.textContent = `${done} de ${checkboxes.length} concluídos`;
+        }
+      }
+
+      for (const box of checkboxes) {
+        box.addEventListener('change', () => {
+          const state = loadState();
+          const id = box.getAttribute('data-track-id');
+          if (id) {
+            state[id] = box.checked;
+            saveState(state);
+            render();
+          }
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          saveState({});
+          render();
+        });
+      }
+
+      render();
+    })();
+  </script>
+</BaseLayout>

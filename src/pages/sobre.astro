@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/url';
+---
+
+<BaseLayout
+  title="Sobre - studylog"
+  description="O que é o studylog, por que existe e como estas notas são escritas."
+>
+  <article class="prose">
+    <h1>Sobre</h1>
+
+    <p>
+      Este site é um registro aberto do que estou estudando em engenharia de software, sistemas e IA. Não é uma vitrine de artigos acabados nem um manual definitivo. É o lugar onde organizo leituras de papers, testes rápidos de código e argumentos técnicos para não depender apenas da memória.
+    </p>
+
+    <h2>Como leio e escrevo aqui</h2>
+    <ul>
+      <li><strong>Notas curtas e diretas:</strong> cada página tenta capturar a mecânica central de um assunto ou uma armadilha comum, sem encher linguiça.</li>
+      <li><strong>Revisão contínua:</strong> se eu mudar de opinião depois de testar ou ler algo melhor, a nota muda junto.</li>
+      <li><strong>Foco em evidência:</strong> preferência por dados medidos, código reproduzível e fontes primárias em vez de resumo de rede social.</li>
+    </ul>
+
+    <h2>Contato e código</h2>
+    <p>
+      Todo o conteúdo deste site vive em Markdown no repositório <a href="https://github.com/kaiqueramos/studylog" target="_blank" rel="noopener noreferrer">kaiqueramos/studylog</a>. Você também pode acompanhar as atualizações via <a href={withBase('/rss.xml')}>feed RSS</a>.
+    </p>
+  </article>
+</BaseLayout>

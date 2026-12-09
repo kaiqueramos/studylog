@@ -1,0 +1,95 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { estimateReadingTime, formatFullDate, withBase } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const notas = (await getCollection('notas', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  );
+
+  return notas.map((nota, index) => ({
+    params: { slug: nota.id },
+    props: {
+      nota,
+      prev: index < notas.length - 1 ? notas[index + 1] : null,
+      next: index > 0 ? notas[index - 1] : null,
+    },
+  }));
+}
+
+const { nota, prev, next } = Astro.props;
+const { Content, headings } = await render(nota);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const hasToc = tocHeadings.length >= 2;
+const readingMinutes = estimateReadingTime(nota.body || '');
+---
+
+<BaseLayout
+  title={`${nota.data.title} - studylog`}
+  description={nota.data.summary}
+  wide={hasToc}
+>
+  <a href={withBase('/')} class="back-link">
+    <Icon name="arrow-left" size={15} />
+    <span>Todas as notas</span>
+  </a>
+
+  <div class:list={['article-layout', hasToc && 'has-toc']}>
+    <div>
+      <header class="article-header">
+        <h1>{nota.data.title}</h1>
+        <div class="article-meta">
+          <time class="mono" datetime={nota.data.date.toISOString()}>
+            {formatFullDate(nota.data.date)}
+          </time>
+          <span class="mono">{readingMinutes} min de leitura</span>
+          <div class="note-meta">
+            {nota.data.tags.map((tag) => (
+              <span class="tag-chip">{tag}</span>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      <article class="prose">
+        <Content />
+      </article>
+
+      {(prev || next) && (
+        <nav class="post-nav" aria-label="Navegação entre notas">
+          {prev ? (
+            <a href={withBase(`/notas/${prev.id}/`)} class="post-nav-link">
+              <span class="post-nav-label">Nota anterior</span>
+              <span class="post-nav-title">{prev.data.title}</span>
+            </a>
+          ) : (
+            <div />
+          )}
+          {next && (
+            <a href={withBase(`/notas/${next.id}/`)} class="post-nav-link">
+              <span class="post-nav-label">Próxima nota</span>
+              <span class="post-nav-title">{next.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )}
+    </div>
+
+    {hasToc && (
+      <aside class="toc-aside" aria-label="Nesta nota">
+        <p class="toc-title">Nesta nota</p>
+        <ul class="toc-list">
+          {tocHeadings.map((h) => (
+            <li>
+              <a href={`#${h.slug}`} class:list={['toc-link', `depth-${h.depth}`]}>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+  </div>
+</BaseLayout>
