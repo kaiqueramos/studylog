@@ -389,7 +389,11 @@ const clientNodesData = allNodes.map((n, idx) => {
     <div class="rail-insp-body" id="rail-insp-body"></div>
   </section>
 
-  <script id="bp-nodes-data" type="application/json" set:html={JSON.stringify(clientNodesData)} />
+  <script
+    id="bp-nodes-data"
+    type="application/json"
+    set:html={JSON.stringify(clientNodesData).replace(/</g, '\\u003c')}
+  />
 
   <script is:inline>
     (() => {
@@ -584,6 +588,15 @@ const clientNodesData = allNodes.map((n, idx) => {
         }
       }
 
+      function escapeHtml(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
       function renderInspector(statusMap) {
         if (!inspBody || !selectedId) return;
         const node = nodeById.get(selectedId);
@@ -595,13 +608,16 @@ const clientNodesData = allNodes.map((n, idx) => {
         const subsHtml = node.subcheckpoints
           .map((sub) => {
             const checked = Boolean(state[sub.id]);
+            const subId = escapeHtml(sub.id);
+            const subTitle = escapeHtml(sub.title);
+            const subArtifact = sub.artifact ? escapeHtml(sub.artifact) : '';
             return `
               <li class="bp-insp-sub ${checked ? 'is-done' : ''}">
                 <label class="bp-insp-sub-label">
-                  <input type="checkbox" class="rm-checkbox" data-insp-sub="${sub.id}" ${checked ? 'checked' : ''} />
+                  <input type="checkbox" class="rm-checkbox" data-insp-sub="${subId}" ${checked ? 'checked' : ''} />
                   <span class="bp-insp-sub-text">
-                    <span class="bp-insp-sub-title">${sub.title}</span>
-                    ${sub.artifact ? `<span class="bp-insp-sub-art mono">${sub.artifact}</span>` : ''}
+                    <span class="bp-insp-sub-title">${subTitle}</span>
+                    ${subArtifact ? `<span class="bp-insp-sub-art mono">${subArtifact}</span>` : ''}
                   </span>
                 </label>
               </li>
@@ -610,38 +626,47 @@ const clientNodesData = allNodes.map((n, idx) => {
           .join('');
 
         const prevBtnHtml = node.prev
-          ? `<button type="button" class="rail-step-btn" data-jump-node="${node.prev.id}">
+          ? `<button type="button" class="rail-step-btn" data-jump-node="${escapeHtml(node.prev.id)}">
                <span class="mono">Anterior</span>
-               <strong>${node.prev.code} ${node.prev.shortTitle}</strong>
+               <strong>${escapeHtml(node.prev.code)} ${escapeHtml(node.prev.shortTitle)}</strong>
              </button>`
           : `<div class="rail-step-empty mono">Início do roadmap</div>`;
 
         const nextBtnHtml = node.next
-          ? `<button type="button" class="rail-step-btn is-next" data-jump-node="${node.next.id}">
+          ? `<button type="button" class="rail-step-btn is-next" data-jump-node="${escapeHtml(node.next.id)}">
                <span class="mono">Próximo passo</span>
-               <strong>${node.next.code} ${node.next.shortTitle}</strong>
+               <strong>${escapeHtml(node.next.code)} ${escapeHtml(node.next.shortTitle)}</strong>
              </button>`
           : `<div class="rail-step-empty mono">Etapa final do roadmap</div>`;
 
-        const noteLinkHtml = node.noteUrl
-          ? `<a href="${node.noteUrl}" class="bp-insp-note-link">Ler nota relacionada -></a>`
+        const safeNoteUrl =
+          typeof node.noteUrl === 'string' && node.noteUrl.startsWith('/')
+            ? escapeHtml(node.noteUrl)
+            : null;
+
+        const noteLinkHtml = safeNoteUrl
+          ? `<a href="${safeNoteUrl}" class="bp-insp-note-link">Ler nota relacionada -></a>`
           : '';
+
+        const safeLevel = ['base', 'profundidade', 'maestria'].includes(node.level)
+          ? node.level
+          : 'base';
 
         inspBody.innerHTML = `
           <div class="rail-insp-grid">
             <div class="rail-insp-left">
-              <div class="bp-insp-kicker mono">${node.phaseLabel}</div>
+              <div class="bp-insp-kicker mono">${escapeHtml(node.phaseLabel)}</div>
               <div class="bp-insp-badges">
-                <span class="bp-insp-code mono">${String(node.index + 1).padStart(2, '0')} / ${node.areaCode} ${node.code}</span>
-                <span class="rm-level-pill level-${node.level}">${node.levelLabel}</span>
-                <span class="rm-theme-chip mono">${node.theme}</span>
+                <span class="bp-insp-code mono">${String(node.index + 1).padStart(2, '0')} / ${escapeHtml(node.areaCode)} ${escapeHtml(node.code)}</span>
+                <span class="rm-level-pill level-${safeLevel}">${escapeHtml(node.levelLabel)}</span>
+                <span class="rm-theme-chip mono">${escapeHtml(node.theme)}</span>
               </div>
-              <h2 class="rail-insp-title">${node.title}</h2>
-              <p class="bp-insp-area">${node.areaTitle}</p>
+              <h2 class="rail-insp-title">${escapeHtml(node.title)}</h2>
+              <p class="bp-insp-area">${escapeHtml(node.areaTitle)}</p>
 
               <div class="bp-insp-criterion">
                 <div class="bp-insp-section-label mono">Critério de domínio</div>
-                <p>${node.masteryCriterion}</p>
+                <p>${escapeHtml(node.masteryCriterion)}</p>
                 ${noteLinkHtml}
               </div>
 

@@ -22,9 +22,13 @@ Conteúdo em Markdown aqui.
 
 ## Desenvolvimento local
 
+Requer Node `>=22.23.4` (ou Bun):
+
 ```bash
 npm install
 npm run dev
+# ou via Bun:
+bun --bun run dev
 ```
 
 Build de produção:
