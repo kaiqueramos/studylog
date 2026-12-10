@@ -111,7 +111,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         title: 'Probabilidade aplicada, intervalos e leitura de benchmarks',
         theme: 'Estatística Crítica',
         level: 'base',
-        masteryCriterion: 'Explicar p-valor sem mitos, calcular intervalos de confiança e desmontar testes enviesados.',
+        masteryCriterion: 'Explicar p-value sem mitos, calcular intervalos de confiança e desmontar testes enviesados.',
         noteUrl: '/notas/estatistica-critica-e-benchmarks/',
         resources: [
           {
@@ -138,7 +138,7 @@ export const ROADMAP_AREAS: RoadmapArea[] = [
         subcheckpoints: [
           {
             id: 'sub-pvalue-ci',
-            title: 'O que p-valor realmente mede vs intervalo de confiança e probabilidade da hipótese',
+            title: 'O que p-value realmente mede vs intervalo de confiança e probabilidade da hipótese',
             artifact: 'Evitar o erro clássico de p=0.03 = 97% de certeza',
           },
           {

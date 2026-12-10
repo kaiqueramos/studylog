@@ -1,24 +1,24 @@
 ---
 title: "Estatística crítica para ler benchmarks e evitar p-hacking"
 date: 2026-12-09
-summary: "O que p-valor realmente mede, por que testar 20 prompts cria falso vencedor e como dimensionar evals com intervalo de confiança."
+summary: "O que p-value realmente mede, por que testar 20 prompts cria falso vencedor e como dimensionar evals com intervalo de confiança."
 tags: ["estatística", "evals", "método"]
 checkpointId: "cp-stats-benchmarks"
 ---
 
-Ao ler benchmarks ou testar mudanças em prompts e modelos, o erro mais comum não está no código, mas em interpretar mal os números. Entender o que um p-valor realmente mede, evitar comparações infladas e calcular o tamanho da incerteza muda como você avalia qualquer experimento.
+Ao ler benchmarks ou testar mudanças em prompts e modelos, o erro mais comum não está no código, mas em interpretar mal os números. Entender o que um p-value realmente mede, evitar comparações infladas e calcular o tamanho da incerteza muda como você avalia qualquer experimento.
 
-## O que o p-valor realmente significa
+## O que o p-value realmente significa
 
 O erro mais comum é ler `p = 0.03` como "há 97% de chance de a mudança nova ser melhor". Isso é falso.
 
-O **p-valor** responde apenas a uma pergunta condicional: *se não houvesse diferença real nenhuma entre o modelo A e o modelo B (hipótese nula), qual seria a probabilidade de observar uma diferença pelo menos tão extrema quanto a desta amostra?*
+O **p-value** responde apenas a uma pergunta condicional: *se não houvesse diferença real nenhuma entre o modelo A e o modelo B (hipótese nula), qual seria a probabilidade de observar uma diferença pelo menos tão extrema quanto a desta amostra?*
 
 Ele não mede a probabilidade de a sua hipótese ser verdadeira, nem mede o **tamanho do efeito**. Com amostra gigante, uma diferença irrelevante de `0.2%` dá `p < 0.001`. Com amostra minúscula, uma melhoria real de `15%` pode dar `p = 0.18`.
 
 ## Múltiplas comparações e p-hacking
 
-Imagine testar **20 variações de prompt** em um conjunto pequeno de validação usando limiar `alpha = 0.05`. Mesmo que todas as 20 variações sejam equivalentes na prática, a probabilidade de pelo menos uma dar `p < 0.05` por puro acaso é:
+Imagine testar **20 variações de prompt** em um conjunto pequeno de validação usando limiar `alpha = 0.05` (prática conhecida como p-hacking). Mesmo que todas as 20 variações sejam equivalentes na prática, a probabilidade de pelo menos uma dar `p < 0.05` por puro acaso é:
 
 ```text
 1 - (0.95 ^ 20) = 0.6415 (64.2% de chance de falso positivo)

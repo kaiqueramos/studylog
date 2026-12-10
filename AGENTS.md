@@ -26,6 +26,14 @@ Todo ponto de estudo (checkpoint em `src/data/roadmap.ts`) e toda nota publicada
 3. **Deep linking no Roadmap (`src/pages/roadmap.astro`):**
    - `/roadmap/?cp=<checkpointId>` deve selecionar automaticamente o nó, centralizar a rolagem lateral nele e abrir seu inspetor com entregas, link para a nota do blog e materiais de apoio.
 
+## Regra obrigatória: Glossário vivo e links automáticos
+
+Todo termo técnico menos óbvio, estatístico ou jargão que aparecer nas notas (`p-value`, `p-hacking`, `KV Cache`, `holdout`, `ablation`, etc.) deve estar registrado em `src/data/glossary-entries.mjs`:
+
+- Preferir o termo original consolidado (ex.: `p-value` e `p-hacking`) e informar nomes alternativos em `alsoKnownAs`.
+- Escrever definição curta, explicação direta em português claro e armadilha comum quando houver.
+- O plugin `src/plugins/remark-glossary-links.mjs` transforma automaticamente toda ocorrência desses termos no corpo das notas em links para `/studylog/glossario/#<id>`, e a página `/glossario/` lista automaticamente os posts onde cada termo aparece.
+
 ## Estilo e qualidade
 
 - Idioma padrão do conteúdo: português (pt-BR), direto e sem enchimento.

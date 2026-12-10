@@ -1,0 +1,216 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { CATEGORIES, ENTRIES, findMatchingEntryIds } from '../data/glossary';
+import { ROADMAP_AREAS } from '../data/roadmap';
+import { withBase } from '../lib/url';
+
+const checkpointMap = new Map(
+  ROADMAP_AREAS.flatMap((area) =>
+    area.checkpoints.map((cp) => [
+      cp.id,
+      {
+        id: cp.id,
+        code: cp.code,
+        areaCode: area.code,
+        shortTitle: cp.shortTitle,
+      },
+    ])
+  )
+);
+
+const notas = (await getCollection('notas', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const backlinksByTerm = new Map<string, Array<{ id: string; title: string }>>();
+for (const nota of notas) {
+  const matchedIds = findMatchingEntryIds(nota.body || '');
+  for (const termId of matchedIds) {
+    const list = backlinksByTerm.get(termId) || [];
+    list.push({ id: nota.id, title: nota.data.title });
+    backlinksByTerm.set(termId, list);
+  }
+}
+
+const categoryLabels = new Map(CATEGORIES.map((c) => [c.id, c.label]));
+const sortedEntries = [...ENTRIES].sort((a, b) =>
+  a.term.localeCompare(b.term, 'pt-BR', { sensitivity: 'base' })
+);
+---
+
+<BaseLayout
+  title="Glossário - studylog"
+  description="Termos técnicos, estatísticos e jargões de IA explicados de forma simples e direta."
+>
+  <section class="intro">
+    <h1>Glossário</h1>
+    <p>
+      Termos técnicos, nomes estranhos e jargões de papers explicados em português direto. Toda vez que um termo daqui aparece nas notas, o texto aponta automaticamente para o verbete correspondente.
+    </p>
+  </section>
+
+  <section class="controls" aria-label="Filtrar termos do glossário">
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">
+        <Icon name="magnifying-glass" size={16} />
+      </span>
+      <input
+        id="glossary-search"
+        type="search"
+        class="search-input"
+        placeholder="Buscar termo, sinônimo ou definição..."
+        aria-label="Buscar no glossário"
+      />
+    </div>
+
+    <div class="tag-row" role="group" aria-label="Filtrar por categoria">
+      <button type="button" class="tag-btn" data-category="all" aria-pressed="true">
+        Tudo ({sortedEntries.length})
+      </button>
+      {CATEGORIES.map((cat) => {
+        const count = sortedEntries.filter((e) => e.category === cat.id).length;
+        return (
+          <button type="button" class="tag-btn" data-category={cat.id} aria-pressed="false">
+            {cat.label} ({count})
+          </button>
+        );
+      })}
+    </div>
+  </section>
+
+  <nav class="glossary-jump" aria-label="Atalho rápido de termos">
+    {sortedEntries.map((entry) => (
+      <a href={`#${entry.id}`} class="glossary-jump-link mono" data-category={entry.category}>
+        {entry.term}
+      </a>
+    ))}
+  </nav>
+
+  <div class="glossary-list" id="glossary-list">
+    {sortedEntries.map((entry) => {
+      const cp = entry.checkpointId ? checkpointMap.get(entry.checkpointId) : null;
+      const relatedNotes = backlinksByTerm.get(entry.id) || [];
+      const searchable = [
+        entry.term,
+        entry.alsoKnownAs || '',
+        entry.aliases.join(' '),
+        entry.shortDefinition,
+        entry.explanation,
+        entry.trap || '',
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      return (
+        <article
+          id={entry.id}
+          class="glossary-entry"
+          data-category={entry.category}
+          data-search={searchable}
+        >
+          <header class="glossary-entry-head">
+            <div class="glossary-entry-title-row">
+              <h2 class="glossary-term">
+                <a href={`#${entry.id}`} class="glossary-anchor" aria-label={`Link direto para ${entry.term}`}>
+                  {entry.term}
+                </a>
+              </h2>
+              <span class="glossary-cat mono">{categoryLabels.get(entry.category)}</span>
+            </div>
+            {entry.alsoKnownAs && (
+              <p class="glossary-aka">
+                <span class="mono">Também aparece como:</span> {entry.alsoKnownAs}
+              </p>
+            )}
+          </header>
+
+          <p class="glossary-short">{entry.shortDefinition}</p>
+          <p class="glossary-body">{entry.explanation}</p>
+
+          {entry.trap && (
+            <p class="glossary-trap">
+              <strong>Armadilha comum:</strong> {entry.trap}
+            </p>
+          )}
+
+          {(cp || relatedNotes.length > 0) && (
+            <footer class="glossary-links">
+              {cp && (
+                <a href={withBase(`/roadmap/?cp=${cp.id}`)} class="glossary-meta-chip mono">
+                  <Icon name="git-branch" size={13} />
+                  <span>Roadmap: {cp.areaCode} / {cp.code} {cp.shortTitle}</span>
+                </a>
+              )}
+              {relatedNotes.map((nota) => (
+                <a href={withBase(`/notas/${nota.id}/`)} class="glossary-meta-link">
+                  <Icon name="article" size={13} />
+                  <span>Nota: {nota.title}</span>
+                </a>
+              ))}
+            </footer>
+          )}
+        </article>
+      );
+    })}
+  </div>
+
+  <div class="empty-state" id="glossary-empty" hidden>
+    Nenhum termo encontrado com esse filtro.
+  </div>
+
+  <script is:inline>
+    (() => {
+      const searchInput = document.getElementById('glossary-search');
+      const catButtons = Array.from(document.querySelectorAll('[data-category].tag-btn'));
+      const entries = Array.from(document.querySelectorAll('.glossary-entry'));
+      const jumpLinks = Array.from(document.querySelectorAll('.glossary-jump-link'));
+      const emptyBox = document.getElementById('glossary-empty');
+
+      if (!searchInput || entries.length === 0) return;
+
+      let activeCategory = 'all';
+
+      function applyFilters() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        for (const el of entries) {
+          const cat = el.getAttribute('data-category') || '';
+          const haystack = el.getAttribute('data-search') || '';
+          const catOk = activeCategory === 'all' || cat === activeCategory;
+          const queryOk = !query || haystack.includes(query);
+          const show = catOk && queryOk;
+          el.hidden = !show;
+          if (show) visibleCount += 1;
+        }
+
+        for (const link of jumpLinks) {
+          const cat = link.getAttribute('data-category') || '';
+          const href = link.getAttribute('href') || '';
+          const targetId = href.startsWith('#') ? href.slice(1) : '';
+          const targetEl = targetId ? document.getElementById(targetId) : null;
+          const show = targetEl ? !targetEl.hidden : activeCategory === 'all' || cat === activeCategory;
+          link.hidden = !show;
+        }
+
+        if (emptyBox) {
+          emptyBox.hidden = visibleCount > 0;
+        }
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+
+      for (const btn of catButtons) {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-category') || 'all';
+          for (const b of catButtons) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          }
+          applyFilters();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

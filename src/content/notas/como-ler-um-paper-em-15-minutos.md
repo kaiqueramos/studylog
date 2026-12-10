@@ -35,7 +35,7 @@ Um ganho de 1.8% no MMLU sem barra de erro ou rodando 10 vezes mais lento (ou ga
 
 ### 4. LLM-as-a-judge sem calibração
 
-Avaliar saídas de um modelo usando outro modelo da mesma família costuma favorecer respostas mais longas, tom confiante e estilo semelhante ao do juiz. Sem validação humana em uma amostra estratificada, o número é frágil.
+Avaliar saídas de um modelo usando outro modelo da mesma família (estratégia chamada de LLM-as-a-judge) costuma favorecer respostas mais longas, tom confiante e estilo semelhante ao do juiz. Sem validação humana em uma amostra estratificada, o número é frágil.
 
 ## Checklist rápido antes de citar um paper
 
