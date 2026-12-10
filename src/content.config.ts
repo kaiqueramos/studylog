@@ -9,6 +9,7 @@ const notas = defineCollection({
     summary: z.string(),
     tags: z.array(z.string()).default([]),
     checkpointId: z.string().optional(),
+    labPath: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });

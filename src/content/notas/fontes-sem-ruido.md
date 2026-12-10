@@ -4,6 +4,7 @@ date: 2026-12-07
 summary: "Onde buscar evidência primária, métricas de custo e análises técnicas sem depender de resumo sensacionalista."
 tags: ["referências", "dados"]
 checkpointId: "cp-synthesis-writing"
+draft: true
 ---
 
 Acompanhamento técnico perde qualidade quando a dieta de leitura vem de threads feitas para gerar engajamento. A lista abaixo reúne fontes que publicam método, código, benchmark auditável ou dado empírico.

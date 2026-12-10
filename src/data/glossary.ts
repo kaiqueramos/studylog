@@ -4,7 +4,7 @@ import {
   findMatchingEntryIds,
 } from './glossary-entries.mjs';
 
-export type GlossaryCategoryId = 'estatistica' | 'inferencia' | 'papers';
+export type GlossaryCategoryId = 'arquitetura' | 'estatistica' | 'inferencia' | 'papers';
 
 export interface GlossaryEntry {
   id: string;

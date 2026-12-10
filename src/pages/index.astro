@@ -34,12 +34,12 @@ const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
 
 <BaseLayout
   title="studylog - Kaique Ramos"
-  description="Anotações públicas sobre o que estou estudando, testando e tentando entender melhor em engenharia de software e IA."
+  description="Caderno de laboratório e notas de arquitetura sobre IA em produção, SDLC agêntico, orquestração e sistemas distribuídos."
 >
   <section class="intro">
     <h1>studylog</h1>
     <p>
-      Anotações públicas sobre o que estou estudando, testando e tentando entender melhor em engenharia de software e IA. Sem pretensão de guia definitivo, só registro aberto de leitura, código e dúvida.
+      Caderno aberto de laboratório sobre arquitetura de IA em produção: SDLC agêntico, orquestração, contratos MCP, evals e sistemas distribuídos. Só entra aqui experimento rodado em código com falha real, métrica medida e decisão prática.
     </p>
   </section>
 
@@ -103,6 +103,9 @@ const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
                       <a href={withBase(`/roadmap/?cp=${cp.id}`)} class="note-roadmap-chip mono">
                         {cp.areaCode} / {cp.code}
                       </a>
+                    )}
+                    {nota.data.labPath && (
+                      <span class="note-lab-chip mono">{nota.data.labPath}</span>
                     )}
                   </div>
                 </div>

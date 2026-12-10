@@ -5,25 +5,25 @@ import { withBase } from '../lib/url';
 
 <BaseLayout
   title="Sobre - studylog"
-  description="O que é o studylog, por que existe e como estas notas são escritas."
+  description="O que é o studylog e como cada nota nasce de código executado e métrica medida."
 >
   <article class="prose">
     <h1>Sobre</h1>
 
     <p>
-      Este site é um registro aberto do que estou estudando em engenharia de software, sistemas e IA. Não é uma vitrine de artigos acabados nem um manual definitivo. É o lugar onde organizo leituras de papers, testes rápidos de código e o que aprendo na prática para não depender apenas da memória.
+      Este site é um caderno aberto de laboratório sobre arquitetura de IA aplicada, SDLC agêntico, orquestração e sistemas distribuídos em produção.
     </p>
 
-    <h2>Como leio e escrevo aqui</h2>
+    <h2>Regra do caderno (skin in the game)</h2>
     <ul>
-      <li><strong>Notas curtas e diretas:</strong> cada página tenta capturar a mecânica central de um assunto ou uma armadilha comum, sem encher linguiça.</li>
-      <li><strong>Revisão contínua:</strong> se eu mudar de opinião depois de testar ou ler algo melhor, a nota muda junto.</li>
-      <li><strong>Foco em evidência:</strong> preferência por dados medidos, código reproduzível e fontes primárias em vez de resumo de rede social.</li>
+      <li><strong>Nada sem rodar código:</strong> resumo puramente teórico fica fora da página principal. Toda nota nasce de um script ou experimento reproduzível na pasta <code>labs/</code> do repositório.</li>
+      <li><strong>Medir antes de concluir:</strong> latência, tokens, taxa de falha e casos em que a abordagem quebra vêm da execução local, não de opinião.</li>
+      <li><strong>Ligação direta com prática e vocabulário:</strong> cada experimento aponta para seu checkpoint no <a href={withBase('/roadmap/')}>Roadmap</a> e linka termos técnicos no <a href={withBase('/glossario/')}>Glossário</a>.</li>
     </ul>
 
-    <h2>Contato e código</h2>
+    <h2>Código e acompanhamento</h2>
     <p>
-      Todo o conteúdo deste site vive em Markdown no repositório <a href="https://github.com/kaiqueramos/studylog" target="_blank" rel="noopener noreferrer">kaiqueramos/studylog</a>. Você também pode acompanhar as atualizações via <a href={withBase('/rss.xml')}>feed RSS</a>.
+      Notas e labs reproduzíveis ficam abertos em <a href="https://github.com/kaiqueramos/studylog" target="_blank" rel="noopener noreferrer">kaiqueramos/studylog</a>. Atualizações também saem via <a href={withBase('/rss.xml')}>feed RSS</a>.
     </p>
   </article>
 </BaseLayout>

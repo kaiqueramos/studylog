@@ -1,10 +1,61 @@
 export const GLOSSARY_CATEGORIES = [
-  { id: 'estatistica', label: 'Estatística e Evals' },
+  { id: 'arquitetura', label: 'SDLC e Arquitetura' },
   { id: 'inferencia', label: 'Inferência e LLMs' },
+  { id: 'estatistica', label: 'Estatística e Evals' },
   { id: 'papers', label: 'Papers e Pesquisa' },
 ];
 
 export const GLOSSARY_ENTRIES = [
+  {
+    id: 'agentic-sdlc',
+    term: 'Agentic SDLC',
+    alsoKnownAs: 'esteira de desenvolvimento agêntica',
+    category: 'arquitetura',
+    aliases: ['Agentic SDLC', 'SDLC agêntico'],
+    shortDefinition:
+      'Uso de agentes de IA integrados ao ciclo de desenvolvimento de software (specs, geração, testes, revisão e CI) com gates determinísticos de controle.',
+    explanation:
+      'Não significa deixar um modelo commitar código sem supervisão. Significa estruturar specs, permissões, verificadores automáticos (schema, lint, testes, segurança) e trilhas de auditoria para que agentes acelerem entregas sem degradar confiabilidade em produção.',
+    checkpointId: 'cp-agentic-sdlc',
+  },
+  {
+    id: 'agent-skills',
+    term: 'Agent Skills',
+    alsoKnownAs: 'habilidades modulares sob demanda',
+    category: 'arquitetura',
+    aliases: ['Agent Skills', 'Agent Skill'],
+    shortDefinition:
+      'Pacotes modulares de instruções e procedimentos carregados pelo agente apenas quando a tarefa precisa daquele domínio.',
+    explanation:
+      'Em vez de encher o prompt do sistema global com centenas de regras que diluem a atenção e queimam tokens em toda chamada, você isola procedimentos específicos (ex.: deploy, observabilidade, migração) e injeta sob demanda.',
+    checkpointId: 'cp-agentic-sdlc',
+  },
+  {
+    id: 'json-schema',
+    term: 'JSON Schema',
+    alsoKnownAs: 'contrato tipado de structured output',
+    category: 'arquitetura',
+    aliases: ['JSON Schema'],
+    shortDefinition:
+      'Especificação formal que define campos obrigatórios, tipos e formatos permitidos em um JSON para validar ou restringir a saída do modelo.',
+    explanation:
+      'Em produção, funciona como contrato entre o LLM probabilístico e o código determinístico ao redor. Se o retorno viola o schema, o erro exato volta para autocorreção antes de acionar ferramentas ou quebrar parsers.',
+    checkpointId: 'cp-mcp-contracts',
+  },
+  {
+    id: 'slopsquatting',
+    term: 'slopsquatting',
+    alsoKnownAs: 'ataque via pacote alucinado',
+    category: 'arquitetura',
+    aliases: ['slopsquatting'],
+    shortDefinition:
+      'Risco de segurança em que um modelo inventa o nome de uma biblioteca inexistente e um atacante registra esse nome exatamente no npm ou PyPI.',
+    explanation:
+      'Diferente de typosquatting (erro de digitação humano), modelos erram nomes de pacotes de forma previsível e repetida. Se o pipeline rodar npm install ou pip install sem travar dependências contra uma lista aprovada, instala código malicioso.',
+    trap:
+      'Pedir no prompt para o modelo usar apenas pacotes reais não resolve; o bloqueio precisa ser determinístico no CI comparando imports contra lockfile ou registry permitido.',
+    checkpointId: 'cp-agentic-sdlc',
+  },
   {
     id: 'p-value',
     term: 'p-value',

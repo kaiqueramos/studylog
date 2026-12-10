@@ -3254,3 +3254,19 @@ input:focus-visible {
   border-color: var(--accent);
   text-decoration: none;
 }
+
+.note-lab-chip {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  padding: 0.12rem 0.46rem;
+  border-radius: 4px;
+}
+
+.article-topbar-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}

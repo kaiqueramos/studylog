@@ -4,6 +4,7 @@ date: 2026-12-09
 summary: "Ordem de leitura para separar resultado real de marketing acadêmico: abstract, limitações, baselines e setup."
 tags: ["papers", "método"]
 checkpointId: "cp-paper-dissection"
+draft: true
 ---
 
 A maior parte dos papers de IA hoje é escrita para parecer um salto histórico na introdução. Ler do começo ao fim na ordem linear é o jeito mais lento de cair em hype.

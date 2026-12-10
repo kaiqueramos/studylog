@@ -53,9 +53,33 @@ const nextCp = cpIndex >= 0 && cpIndex < flatCheckpoints.length - 1 ? flatCheckp
     </a>
 
     {linkedCp && (
-      <a href={withBase(`/roadmap/?cp=${linkedCp.id}`)} class="roadmap-shortcut mono">
-        <Icon name="git-branch" size={14} />
-        <span>Roadmap: {linkedCp.areaCode} / {linkedCp.code}</span>
+      <div class="article-topbar-links">
+        {nota.data.labPath && (
+          <a
+            href={`https://github.com/kaiqueramos/studylog/tree/main/${nota.data.labPath}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="roadmap-shortcut mono"
+          >
+            <Icon name="flask" size={14} />
+            <span>Lab: {nota.data.labPath}</span>
+          </a>
+        )}
+        <a href={withBase(`/roadmap/?cp=${linkedCp.id}`)} class="roadmap-shortcut mono">
+          <Icon name="git-branch" size={14} />
+          <span>Roadmap: {linkedCp.areaCode} / {linkedCp.code}</span>
+        </a>
+      </div>
+    )}
+    {!linkedCp && nota.data.labPath && (
+      <a
+        href={`https://github.com/kaiqueramos/studylog/tree/main/${nota.data.labPath}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="roadmap-shortcut mono"
+      >
+        <Icon name="flask" size={14} />
+        <span>Lab: {nota.data.labPath}</span>
       </a>
     )}
   </div>
